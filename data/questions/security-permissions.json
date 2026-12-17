@@ -312,7 +312,7 @@
         "作業ディレクトリの範囲を問わず、全てのBashコマンドを無条件に自動承認する"
       ],
       "correctIndex": 0,
-      "explanation": "`acceptEdits`モードは、作業ディレクトリや追加ディレクトリの範囲内で、ファイル編集や`mkdir`・`touch`・`mv`・`cp`などの一般的なファイルシステムコマンドを自動的に承認します。"
+      "explanation": "`acceptEdits`モードは、作業ディレクトリや追加ディレクトリの範囲内で、ファイル編集と`mkdir`・`touch`・`cp`などの一般的なファイルシステムコマンドを自動的に承認します。範囲外のパス、保護パスへの書き込み、読み取り専用の組み込みコマンド以外のBashコマンドは引き続き確認が出ます。なお`mv`は、permission-modesページでは自動承認の対象に挙がっていますが、changelog v2.1.340には「accept editsモードは`mv`のたびに確認する（ヘッドレス・バックグラウンド・スケジュール実行では`Bash(mv *)`のようなallowルールが必要）」とあり、公式の記述が食い違っています。`mv`が自動承認されるかは版や実行形態で異なる可能性があるため、断定しないでください。"
     },
     {
       "id": "security-025",
@@ -923,7 +923,7 @@
         "配列キーは管理設定の値で完全に置き換えられ、真偽値キーのみマージ対象となる"
       ],
       "correctIndex": 0,
-      "explanation": "`enabled` や `failIfUnavailable` のような真偽値キーについては管理設定の値が使われ、開発者がローカルで設定した値は無視されます。一方 `excludedCommands` や `allowRead` のような配列キーは全スコープのエントリがマージされるため、開発者がエントリを追記してポリシーを緩める余地が残ります。特に `excludedCommands` には管理設定側だけでロックする仕組みがないので、管理側のリストは狭く保つことが推奨されています。"
+      "explanation": "`enabled` や `failIfUnavailable` のような真偽値キーについては管理設定の値が使われ、開発者がローカルで設定した値は無視されます。一方 `excludedCommands` や `allowRead` のような配列キーは全スコープのエントリがマージされるため、開発者がエントリを追記してポリシーを緩める余地が残ります。特に `excludedCommands` には管理設定側だけでロックする仕組みがないので、管理側のリストは狭く保つことが推奨されています。同様に開発者が追記できるキーには `filesystem.allowWrite` や `network.allowUnixSockets` などがあります。一方 `allowRead` は `filesystem.allowManagedReadPathsOnly` を `true` にすると管理設定側に固定できます。"
     },
     {
       "id": "security-073",
