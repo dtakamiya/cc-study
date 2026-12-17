@@ -1,32 +1,35 @@
 # Claude Code 問題集 陳腐化検出レポート（stale）
 
 - 実行日: 2026-12-17
-- 基準: main 2f94dff（2026-09-29）時点の問題集（8領域・610問）。2026-09-29以降の変更を重視して照合
+- 基準: main 2f94dff（2026-09-29）時点の問題集（8領域・実測610問）。2026-09-29以降の変更を重視して照合
+- 版: 確定版（2026-12-17 補完・再開後）。初版で未読だった6領域の changelog を第1節の方法で再照合し、第12節に変更点をまとめた。第2〜10節は初版の記述のまま残し、判定が変わった項目は第12節を正とする
 - モード: `stale`（全領域・事実照合のみ。スタイル・偏り・重複・読解は対象外）
-- 本レポートは指摘の一覧のみ。`data/questions/*.json` は一切変更していない。修正・削除・追加は個別承認を経て別途実施する
+- 本レポートは指摘の一覧。レポート確定時点（段階1）では `data/questions/*.json` は変更していない。JSONへの反映結果（適用した修正・削除・追加）は第13節に追記する
 - 情報源: README.md「問題の追加・更新時に参照する情報源」に従い、公式ドキュメント（https://code.claude.com/docs/en/ 配下）と公式changelog（https://code.claude.com/docs/en/changelog）を一次情報とした。二次情報のみを根拠にした指摘はない
 
 ## 0. サマリ
 
 | 領域 | 問題数 | 指摘項目数 | 修正 | 削除候補 | 保留 | 未確認 |
 |---|---|---|---|---|---|---|
-| basic-operations | 77 | 12 | 12 | 0 | 0 | 10 |
-| feature-usage | 82 | 9 | 6 | 0 | 3 | 5 |
-| harness-design | 74 | 4 | 3 | 0 | 1 | 6 |
-| prompt-design | 78 | 3 | 2 | 0 | 1 | 5 |
-| recent-features | 62 | 7 | 5 | 0 | 2 | 10 |
-| security-permissions | 82 | 6 | 5 | 1 | 0 | 9 |
-| slash-commands | 76 | 9 | 5 | 0 | 4 | 10 |
-| token-efficiency | 80 | 10 | 9 | 0 | 1 | 5 |
-| 合計 | 611 | 60 | 47 | 1 | 12 | — |
+| basic-operations | 77 | 14 | 13 | 1 | 0 | 第10・12節 |
+| feature-usage | 81 | 11 | 11 | 0 | 0 | 第10・12節 |
+| harness-design | 74 | 4 | 3 | 0 | 1 | 第10・12節 |
+| prompt-design | 79 | 4 | 4 | 0 | 0 | 第10・12節 |
+| recent-features | 61 | 8 | 7 | 0 | 1 | 第10・12節 |
+| security-permissions | 82 | 11 | 8 | 1 | 2 | 第10・12節 |
+| slash-commands | 76 | 9 | 5 | 0 | 4 | 第10・12節 |
+| token-efficiency | 80 | 11 | 11 | 0 | 0 | 第10・12節 |
+| 合計 | 610 | 72 | 62 | 2 | 8 | — |
 
-- 問題数は各サブエージェントが数えた件数の合計であり、作業前に把握していた610問と1問ずれる。ID欠番の数え方の差と思われるが原因は未確認。指摘件数には影響しない
+- 問題数は実データ（`data/questions/*.json` の `questions` 配列長）の実測値で、合計610問・ID一意610。初版は feature-usage を82（実81）、prompt-design を78（実79）、recent-features を62（実61）と誤記しており、合計が611になっていた。ID欠番の数え違い（feature-065 欠番など）が原因。指摘件数には影響しない
 - 「指摘項目数」は事実の食い違いとして挙げた項目の数。1項目が複数IDにまたがる場合がある（例: basic-068/077）。重要度は「修正」のうち、正解が複数成立する・正解が誤りになるものが高く、解説の補足で足りるものが軽微
-- 推奨対応が「修正または削除候補」とされた項目（basic-043、token-005、token-008）は「修正」に数え、削除候補の併記を各項目に残した。「保留」は slash-052 のように削除候補を併記したものも含む
-- 「未確認」は公式で確認できなかった事項で、指摘件数には含めない（第10節）
+- 推奨対応が「修正または削除候補」とされた項目（basic-043、token-005、token-008）は「修正」に数え、削除候補の併記を各項目に残した。「保留」は slash-052 のように削除候補を併記したものも含む。保留と未確認の違い: 保留＝事実の食い違いは見つかったが正誤の確定または修正方針の確定に至っていないもの、未確認＝公式で確認できなかったもの
+- 「未確認」は公式で確認できなかった事項で、指摘件数には含めない（第10節。補完で解消・変更されたものは第12節。列は件数でなく参照先を示す）
 
 ### 最優先で承認を求めるべき候補（正解が複数成立／正解が誤りになる／機能が現行で成立しない）
 - security-061: Ctrl+Eの権限説明機能と `permissionExplainerEnabled` が v2.1.257 で削除済み（削除候補）
+- basic-038: `subagentStatusLine` 設定が v2.1.323 で削除済み（削除候補。補完で新規確定）
+- token-072: アイドル時の自動コンパクションが v2.1.290 から実在し、誤答選択肢が事実になった（補完で新規）
 - basic-002, basic-017: 誤答選択肢が実在のエイリアスで、正解が複数成立
 - basic-063: Ctrl+L二度押しの `/clear` が v2.1.238 で廃止済み（正解が入れ替わる）
 - feature-052: 出力スタイルの切替が次メッセージから反映（v2.1.251以降）となり、誤答選択肢が正しい記述になった
@@ -38,20 +41,14 @@
 ## 1. 検査範囲と制約（重要）
 
 - 全領域を領域ごとに独立したサブエージェント（計8）で並列照合した。各領域の全問題を照合対象とした
-- **changelogの読取り範囲は領域ごとに異なり、網羅的ではない**。changelogページは約169万文字あり、WebFetchで取得できたのは先頭部分に限られる
-  - harness-design: 2.1.285（2026-09-29）〜2.1.351（2026-12-16）を約90万文字目まで10区間に分けて確認（区間境界でエントリ欠落の可能性）
-  - slash-commands: 2.1.351〜2.1.271（2026-09-14）を連続確認（2.1.342〜344は欠落）。さらに2.1.136まで遡り、問題文記載のバージョン番号を個別照合
-  - basic-operations: 2.1.351〜2.1.341 と 2.1.339 の一部のみ。2.1.342〜344 と 2.1.186〜2.1.338 は未読
-  - feature-usage: 2.1.334〜2.1.351 のみ。2026-09-29〜11-30 は未読
-  - prompt-design: 2.1.339〜2.1.351（2.1.342〜344欠落）のみ。2026-09-29〜12-06 は未読
-  - security-permissions: 2.1.339〜2.1.351 のみ。2026-09-29〜12-06 は未読
-  - token-efficiency: 2.1.339〜2.1.351 のみ。2026-09-29〜12-06 は未読
-  - recent-features: v2.1.351〜v2.1.330（11/20）付近まで。v2.1.280〜v2.1.329 は changelog 本文を直接読んでいない
-- changelog未読の期間は、各機能ページの「Requires vX / Before vX / Removed in vX」注記と照合して補った。ただし**この期間に導入・廃止・改名された変更が、現行の機能ページに反映されていない場合は検出できていない**。changelog全文（例: https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md の分割取得）での再照合が望ましい
+- **初版のchangelog読取り範囲は領域ごとに異なり網羅的でなかった**（WebFetchで取得できた先頭部分のみ）。初版の範囲: harness-design は 2.1.285〜2.1.351（約90万文字目まで）、slash-commands は 2.1.351〜2.1.271（2.1.342〜344欠落）、basic-operations は 2.1.351〜2.1.341 の一部のみ、feature-usage は 2.1.334〜2.1.351 のみ、prompt-design・security-permissions・token-efficiency は 2.1.339〜2.1.351（2.1.342〜344欠落）のみ、recent-features は v2.1.351〜v2.1.330 付近まで
+- **補完（2026-12-17 再開）の方法**: 公式 GitHub の `CHANGELOG.md`（anthropics/claude-code, 約169万文字・日付なし）を `curl` で1回だけ取得し、版見出し単位で分割した。各領域の問題文・選択肢・解説から機械的に抽出した識別子（コマンド・環境変数・フラグ・設定名・ハイフン付き名称）に一致する箇条書き（hits）と、識別子に一致しなくても Removed／deprecated／renamed／no longer／default 変更を含む箇条書き（generic）を、領域ごとのサブエージェントが全件読んで問題全文と照合した。照合範囲は、basic-operations が 2.1.186〜2.1.351、feature-usage・prompt-design・recent-features・security-permissions・token-efficiency が 2.1.280〜2.1.351（いずれも初版の未読期間を包含）。候補の裏取りは公式ドキュメント（https://code.claude.com/docs/en/ と https://platform.claude.com/docs/en/ 配下）のみ
+- **補完後も残る制約**: (1) 識別子にも generic の語にも当たらない changelog 行は読んでいない（領域外の変更・Fixed の細部など。識別子を含まない純粋な仕様変更は検出できない可能性がある）。(2) 公式ドキュメントの一部は取得上限で後半未読（hooks 後半、mcp 後半、settings-reference 後半約39万字、sub-agents 末尾）。(3) 変更履歴に日付がないため、changelog の版と日付の対応は初版の記述に依存する。(4) harness-design・slash-commands は初版で 2026-09-29 以降を連続確認済みのため再照合していない
+- changelog未読の期間は、各機能ページの「Requires vX / Before vX / Removed in vX」注記と照合して補った（初版）。補完後は上記の方法で全期間をカバーした
 - WebFetchの内部要約を経由した取得が含まれる。数値・版番号は原則として機能ページの記述と突き合わせたが、要約由来の取りこぼしを完全には排除できない
 - Anthropic Engineering Blog・Academy・資格制度由来の問題は、現行ドキュメントで裏取りできる範囲に限って照合した。照合できなかったものは第10節の未確認に分けた
 
-## 2. basic-operations（77問・指摘12項目）
+## 2. basic-operations（77問・指摘14項目。初版12＋補完2）
 
 検査範囲: basic-001〜077の全問。読んだ公式URL: changelog、cli-reference、interactive-mode、commands、checkpointing、sessions、statusline、fullscreen、terminal-config、tools-reference、env-vars、permission-modes、permissions、memory、scheduled-tasks、agent-view、sub-agents（先頭10万字）、prompt-caching、overview、how-claude-code-works、settings-reference（先頭10万字）（すべて https://code.claude.com/docs/en/ 配下）。
 
@@ -109,9 +106,9 @@
 
 指摘なし（照合済み）: basic-001, 003〜013, 015, 016, 018〜023, 025〜031, 033, 035〜037, 039〜042, 044〜049, 051〜058, 061, 065, 066, 070, 073, 074。
 
-## 3. feature-usage（82問・指摘9項目）
+## 3. feature-usage（81問・指摘11項目。初版9＋補完2）
 
-検査範囲: feature-001〜082の全問（feature-065は欠番）。読んだ公式URL: changelog、hooks、skills、sub-agents、mcp、managed-mcp、memory、checkpointing、statusline、output-styles、plugins-reference、agent-teams、sandboxing、sandbox-reference、sandbox-setup、interactive-mode、permission-modes、commands、github-actions、agent-sdk/overview、headless、routines（すべて https://code.claude.com/docs/en/ 配下）。changelogは2.1.334〜2.1.351のみ。
+検査範囲: feature-001〜082の全81問（feature-065は欠番）。読んだ公式URL: changelog、hooks、skills、sub-agents、mcp、managed-mcp、memory、checkpointing、statusline、output-styles、plugins-reference、agent-teams、sandboxing、sandbox-reference、sandbox-setup、interactive-mode、permission-modes、commands、github-actions、agent-sdk/overview、headless、routines（すべて https://code.claude.com/docs/en/ 配下）。changelogは2.1.334〜2.1.351のみ。
 
 指摘一覧:
 
@@ -179,9 +176,9 @@
 
 指摘なし（照合済み）: memory関連（200行目安・4 hop・`claudeMd`・`claudeMdExcludes`・auto memoryの25KB等）、skills関連、subagents関連（ネスト既定3階層・優先順位・`permissionMode`無視条件等）、hooks関連、settings/permissions関連（評価順 deny > ask > allow）、managed-settings.jsonのパス、出力スタイル、`${CLAUDE_PLUGIN_ROOT}`、auto mode記事との整合（harness-055〜057）。9/29以降のchangelogで本領域の事実に反する変更は上記以外に見つからなかった（2.1.347の `CLAUDE_CONFIG_DIR` 変更等は本問題集の出題と無関係）。
 
-## 5. prompt-design（78問・指摘3項目）
+## 5. prompt-design（79問・指摘4項目。初版3＋補完1）
 
-検査範囲: prompt-001〜080の全78問（欠番あり）。読んだ公式URL: changelog、memory、best-practices、skills、sub-agents、goal、checkpointing、interactive-mode、context-window、agent-teams、output-styles、common-workflows、costs、permission-modes、cli-reference、headless（https://code.claude.com/docs/en/ 配下）、https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents 。changelogは2.1.339〜2.1.351のみ（2.1.342〜344欠落）。
+検査範囲: prompt-001〜080の全79問（欠番あり）。読んだ公式URL: changelog、memory、best-practices、skills、sub-agents、goal、checkpointing、interactive-mode、context-window、agent-teams、output-styles、common-workflows、costs、permission-modes、cli-reference、headless（https://code.claude.com/docs/en/ 配下）、https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents 。changelogは2.1.339〜2.1.351のみ（2.1.342〜344欠落）。
 
 指摘一覧:
 
@@ -203,9 +200,9 @@
 
 指摘なし（照合済み）: CLAUDE.md・メモリ関連、スキル・出力スタイル・サブエージェント関連、`/goal`・`/btw`・`/rewind` 等のセッション操作関連。changelog 2.1.339〜2.1.351で本領域に影響する破壊的変更は見つからなかった。
 
-## 6. recent-features（62問・指摘7項目）
+## 6. recent-features（61問・指摘8項目。初版7＋補完1）
 
-検査範囲: recent-features.json 全62問（updatePolicy=replace、nextIdSeq=87）。読んだ公式URL: changelog、fast-mode、model-config、permission-modes、cross-session-messaging、artifacts、sandboxing、sandbox-reference、settings-reference、hooks、tools-reference、commands、cli-reference、sub-agents、agent-teams、plugin-marketplaces、plugins/marketplace-reference、self-hosted-environments、channels、scheduled-tasks、skills、memory、vs-code、vs-code-guide、code-review-local、claude-code-on-the-web（https://code.claude.com/docs/en/ 配下）。settings-referenceは後半未読。
+検査範囲: recent-features.json 全61問（updatePolicy=replace、nextIdSeq=87）。読んだ公式URL: changelog、fast-mode、model-config、permission-modes、cross-session-messaging、artifacts、sandboxing、sandbox-reference、settings-reference、hooks、tools-reference、commands、cli-reference、sub-agents、agent-teams、plugin-marketplaces、plugins/marketplace-reference、self-hosted-environments、channels、scheduled-tasks、skills、memory、vs-code、vs-code-guide、code-review-local、claude-code-on-the-web（https://code.claude.com/docs/en/ 配下）。settings-referenceは後半未読。
 
 指摘一覧:
 
@@ -242,7 +239,7 @@
 
 指摘なし（照合済み）: recent-006, 008, 014〜016, 019, 023, 026, 027, 030, 032, 034, 036, 040, 041, 044, 047, 049〜051, 053〜058, 061〜071, 076〜078, 080〜086 ほか（詳細は各サブエージェント結果。上記以外で矛盾は見つからなかった）。
 
-## 7. security-permissions（82問・指摘6項目）
+## 7. security-permissions（82問・指摘11項目。初版6＋補完5）
 
 検査範囲: security-001〜082の全問。読んだ公式URL: changelog、permissions、permission-modes、sandboxing、sandbox-reference、sandbox-setup、sandbox-admin-config、sandbox-troubleshooting、sandbox-environments、hooks、security、settings、managed-settings、model-config、settings-reference、auto-mode-config等（https://code.claude.com/docs/en/ 配下）、https://www.anthropic.com/engineering/claude-code-auto-mode 。changelogは2.1.339〜2.1.351のみ。
 
@@ -321,7 +318,7 @@
 
 指摘なし（照合済み）: slash-001〜013、015、016、018〜034、036〜039、042〜051、053、056〜073、075、076（版数を含む問題はchangelogでも個別照合: slash-031、049、058、071、069、056、060、054、057、003、039、043、047、048、050、051）。
 
-## 9. token-efficiency（80問・指摘10項目）
+## 9. token-efficiency（80問・指摘11項目。初版10＋補完1）
 
 検査範囲: token-001〜080の全80問。読んだ公式URL: costs、prompt-caching、model-config、mcp、context-window、fast-mode、commands、sessions、skills、agent-teams、routines、statusline、env-vars（https://code.claude.com/docs/en/ 配下）、https://platform.claude.com/docs/en/build-with-claude/prompt-caching 。changelogは2.1.339〜2.1.351のみ。モデル既定の変更（v2.1.280: `opus`/`default` が Opus 5.5、v2.1.284: `sonnet` が Sonnet 5.5、v2.1.288: `/autocompact` の保存先変更）は機能ページの注記から確認。
 
@@ -372,7 +369,7 @@
 
 指摘なし（照合済み）: token-001〜004、006、007、009〜038（005、008を除く）、040、052〜054、056〜058、061〜063、065、067〜078。TTL関連（021/022/029/078）は一致。新設の `promptCacheTtl` / `CLAUDE_CODE_PROMPT_CACHE_TTL` / `subagentPromptCacheTtl` に触れていないのは出題不足であり誤りではない。
 
-## 10. 未確認事項（公式で確認できなかったもの。指摘件数には含めない）
+## 10. 未確認事項（初版。公式で確認できなかったもの。指摘件数には含めない。補完で判定が変わったものは第12節を正とする）
 
 ### 全領域共通
 - 2026-09-29〜12-06 のchangelog本文は、harness-designとslash-commands以外では未読（第1節）。この期間の改名・廃止が現行ページに反映されていない場合は未検出
@@ -418,10 +415,87 @@
 - token-039: 「Anthropic APIおよびLLMゲートウェイ配下のセッションにのみ届く」というスコープ記述が未確認。token-033: Team/Enterpriseのシート割り当てと5時間・週次ウィンドウはHelp Center側の記述で未確認。token-034: effort `low` の推奨場面の該当文が見つからず
 - token-044 / 045 / 046〜050 / 059: Anthropic Engineering Blog由来または一般論。60%介入目安（token-045）は公式docsに見当たらない
 
-## 11. 次に承認を求めるべき候補（件数。JSONは未変更）
+## 11. 反映方針と件数（確定版）
 
-- 修正候補: 47項目（basic 12 / feature 6 / harness 3 / prompt 2 / recent 5 / security 5 / slash 5 / token 9）。うち basic-043、token-005、token-008 は削除候補を併記
-- 削除候補: 1項目（security-061）。要確認の削除候補として token-055、basic-038、slash-052（保留扱い）がある
-- 保留: 12項目（feature 3 / harness 1 / prompt 1 / recent 2 / slash 4 / token 1）
-- 追加（add）候補: 今回のstaleでは検討対象外。2026-09-29以降の新機能（例: Fable 5.2、v2.1.349の同時実行サブエージェント上限変更、`/effort ultracode` トグル化、認証情報の既定隠蔽等）に基づく追加は、`recent-features` の入れ替え（replace型・nextIdSeq=87）と併せて別途承認を得て `add` モードで検討する
-- 修正・削除は `question-bank-update` スキルの承認フローで個別に承認を得てから行う。`recent-features` の削除はIDを再利用しないこと（nextIdSeqは減らさない）
+- 修正: 62項目（basic 13 / feature 11 / harness 3 / prompt 4 / recent 7 / security 8 / slash 5 / token 11）。うち basic-043、token-005、token-008 は削除候補を併記（修正で成立させることを優先）
+- 削除候補: 2項目（security-061、basic-038）。いずれも当該機能が公式changelogで削除済みで、現行仕様で成立する形に直せない
+- 保留: 8項目（harness-058 / recent-029 / security-024・072 / slash-009系・040・052・066）。未確認のままのものは変更しない
+- 指摘項目の合計: 72（初版60＋補完で新規12）
+- 追加（add）候補: stale では検討対象外。recent-features の入れ替えは第13節で扱う
+- 「正解が複数成立する」「正解が誤りになる」ものは、選択肢・正解・解説が一意に正しくなるよう直す。解説内の他ID参照は壊さない
+
+## 12. 補完（2026-12-17 再開）で変わった点
+
+初版で changelog を全文照合できていなかった6領域を再照合した結果。件数は「指摘項目」単位。
+
+### 12.1 件数の変化
+
+| 領域 | 初版 | 補完後 | 増減の内訳 |
+|---|---|---|---|
+| basic-operations | 12 | 14 | 新規2（basic-038 削除候補、basic-032 修正）|
+| feature-usage | 9 | 11 | 新規2（feature-058、feature-057）、保留3→修正3（feature-038, 030, 072）|
+| prompt-design | 3 | 4 | 新規1（prompt-076）、保留→修正（prompt-079）|
+| recent-features | 7 | 8 | 新規1（recent-068）、保留→修正（recent-013）。recent-029 は保留のまま |
+| security-permissions | 6 | 11 | 新規5（security-053, 055, 031, 052 の修正4と、security-072 の保留1）、security-024 を修正→保留へ、security-074 を軽微→中へ格上げ |
+| token-efficiency | 10 | 11 | 新規1（token-072）、保留→修正（token-043）|
+| harness-design / slash-commands | 4 / 9 | 4 / 9 | 変更なし（初版で 2026-09-29 以降を連続確認済みのため再照合せず）|
+| 合計 | 60 | 72 | 新規12。修正47→62、削除候補1→2、保留12→8 |
+
+問題数: 初版の合計611は誤記。実測610（feature 82→81、prompt 78→79、recent 62→61）。
+
+### 12.2 領域別の変更
+
+**basic-operations**
+- basic-038（削除候補・新規確定）: `subagentStatusLine` 設定が v2.1.323 で削除。statusline ページに記載なし。問題の正解の前提が消滅。根拠: changelog 2.1.323、https://code.claude.com/docs/en/statusline
+- basic-032（修正・新規）: 「Resume from summary」の「/compact を即実行」「約1時間・10万トークン」「最近のファイル最大5件」が現行docsで確認できない。現行docsでは、保存済みのバックグラウンド要約（`precomputeCompactionEnabled`）から継続する別ダイアログとして説明。確認できない数値・挙動は削除し、docsに書かれた範囲だけに限定する。根拠: https://code.claude.com/docs/en/sessions
+- basic-034（既出項目12を確認済みへ）: 分母は v2.1.336 から auto-compact ウィンドウ。正解の「入力側3種のトークン合計のみ」は現行の式と一致
+- basic-050（任意補足）: v2.1.326 で未信頼フォルダの `--add-dir` にトラストプロンプト。正解は不変。解説への追記は任意（適用は1文追加に留める）
+- 解決（指摘なし）: basic-059（v2.1.186）、062（v2.1.217）、072（v2.1.212）、055、069、076。basic-067・060 はほぼ解決（「直近100件」の数値、`--settings` の語句のみ未確認）
+
+**feature-usage**
+- feature-058（修正・新規）: 解説の「`subagentStatusLine` はプラグインが適用できるデフォルト設定の一つ」は事実でなくなった（v2.1.323で削除）。正解 `monitors/monitors.json` は有効（現行は `experimental.monitors` でも宣言可）。根拠: changelog 2.1.323、https://code.claude.com/docs/en/plugins-reference
+- feature-057（修正・新規、軽微）: 解説の「デフォルトモード」は、v2.1.284 以降の対話セッションが auto で開始するため曖昧。公式表記の「Manual」へ。パラメータ名 `dangerouslyDisableSandbox` は changelog 2.1.326 で実在を確認
+- feature-038（保留→修正）: connectors の優先順位の例外に加え、plugin と connectors の重複判定は名前でなくエンドポイント。根拠: https://code.claude.com/docs/en/mcp
+- feature-030（保留→修正）: 名前付きサブエージェントは `SendMessage` で相互にやり取りでき、「メインにのみ報告」の断定は不正確。根拠: https://code.claude.com/docs/en/sub-agents、changelog 2.1.317
+- feature-072（保留→修正）: 公式の確認手順は `/context all`。changelog 2.1.319 で素の `/context` の一覧は上位10行に短縮。根拠: https://code.claude.com/docs/en/memory
+- feature-016（未確認→解決）、feature-066（既出修正を再確認）。feature-062・061・049 は未確認のまま（変更不要の見込み）
+
+**prompt-design**
+- prompt-076（修正・新規）: 引用元の「Would removing this cause Claude to make mistakes?」が現行 best-practices に見当たらず、現行基準は「コードから読み取れないことだけを書く」。誤答D「コードから導出できるか」も正しくなり、正解が複数成立する。根拠: https://code.claude.com/docs/en/best-practices、https://code.claude.com/docs/en/memory
+- prompt-079（保留→修正）: 編集ツールで一度編集したファイルは、その後のBash変更も `/rewind` で戻る。戻らないのはBashだけが触ったファイルとサブエージェントの編集。根拠: https://code.claude.com/docs/en/checkpointing、changelog 2.1.309/311/326
+- prompt-067（既出項目2を修正へ格上げ）: changelog 2.1.319 で素の `/context` の一覧が短縮され、確認手順は `/context all`
+- prompt-063・048・073 は解消または概ね解消。prompt-050・052・072 は未確認のまま
+
+**recent-features**
+- recent-068（修正・新規）: 解説末尾の「同名セッションがあるとき `name-word-word` 形式にリネームする」は公式で裏取りできない。正答部分は確認済み。末尾の一文を削除する
+- recent-001（既出項目2に追加）: 解説の「Opus向け」は、現行の fast mode が Fable 5.2・Opus 5.5・Opus 5 対象（v2.1.321）。既出の Opus 4.8 修正と同時に直す
+- recent-013（保留→修正、表記のみ）: 事実は正しい。「Routines」→「cloud scheduled task（旧 Routines）」（v2.1.332）
+- recent-029（保留のまま）: 正答は現行どおり。v2.1.349 で通常時の拒否挙動が「即失敗しターン後にカードで尋ねる」に変わり、解説の「確認ダイアログの代わりに」が曖昧。sandbox-reference は追随していないため変更しない
+- 未確認→確認済み: recent-074（v2.1.246）、045（v2.1.223）、046・050（v2.1.224）、057、059、060、083、044・047。recent-075（modelPicker が v2.1.243 か 242 か、changelog と settings-reference の食い違い）と recent-006（「v2.1.161」の下限）は未確認のまま
+- recent-052 の補足: sub-agents・env-vars ページは現在も「少なくとも20」と記載し、changelog 2.1.349 の 64/32 と未整合。具体数を避ける書き方にする
+
+**security-permissions**
+- security-053（修正・新規）: 公式は「root/sudo では起動が拒否される。非rootで起動し直す」とだけ書く。正解Cの「サンドボックス内なら自動スキップ」は公式のどこにもない
+- security-074（修正・格上げ）: 確認なしで動くのは作業ディレクトリ内のパスのみ。別リポジトリでの git や作業ディレクトリ外では確認が出る（v2.1.325以降）。「どのモードでも」は不成立
+- security-055（修正・新規）: 食い違いの結論は、permissions ページが現行（gitリポジトリではリポジトリルート単位、リポジトリ外では起動ディレクトリ単位、ホーム直起動はセッション限り）。解説のみ修正。security-071 の解説は現行と整合
+- security-031（修正・新規、軽微）: 「承認を求める」は Manual/acceptEdits の挙動。v2.1.349 以降は即失敗しターン後にカードで尋ねる
+- security-052（修正・新規、軽微）: 解説の「`docker *` を非互換と明記」は現行の文言と異なる。現行は必要な docker コマンドだけのパターンを `excludedCommands` へ
+- security-024（修正→保留）: changelog 2.1.340（acceptEdits は `mv` のたびに確認）と permission-modes・security ページ（`mv` を自動承認）が食い違い、2.1.351までに取り消す記述もなく、どちらが現行か確定できない。実機確認が必要。正解Aはどちらでも成立するため、未確認のまま変更しない
+- security-072（保留・新規）: managed 設定のロック下では `excludedCommands` の扱いが変わる可能性。sandbox-admin-config を未精読
+- security-079（参考）: v2.1.323 で秘密らしい文字列を含むルールや git追跡下の `settings.local.json` はセッション限り。正解は不変。件数に含めない
+- security-082（問題なし）: 既定の `first-wins` では正しい。`managedSourcesBehavior: "merge"` はオプトインで、解説に「既定では」を足すのが望ましい（適用する）
+- security-054・066 の修正を確認。security-041・050 は問題なし。security-035・047〜049・051 は未確認のまま
+
+**token-efficiency**
+- token-072（修正・新規、深刻度高）: アイドル時の自動コンパクション（200K トークン以上を約54分放置、v2.1.290〜）が実在し、誤答選択肢1「定期的にコンテキストを再圧縮している」が事実に近くなった。解説の「再圧縮は要因として挙げられていない」も誤り。根拠: https://code.claude.com/docs/en/costs
+- token-008（修正の具体化）: 現行 costs の Background token usage は session recap、idle compaction、prompt suggestions。正解を「session recap や idle compaction などが放置中に少量のトークンを使う」に差し替え、`--resume` 用ジョブと「$0.04」を削除
+- token-043（保留→修正、軽微）: `anthropic/maxResultSizeChars` 未宣言のMCPテキスト結果は50,000文字超でファイル保存される（v2.1.346）。正解は成立。括弧書きに追記
+- token-066（既出項目4に追記）: `/autocompact` の値の上限は「モデルのコンテキストウィンドウで頭打ち」で、解説の「100K〜1M」は不正確
+- token-055（未確認のまま）: 現行の「Resume this conversation?」ダイアログは Resume / Start a new conversation。問題の「Resume full session as-is」という選択肢名と「1時間・10万トークン超」の閾値は docs・changelog（2.1.280〜351）に見つからないが、「Resume from summary」は別ダイアログとして残るため、誤りとは断定できない。削除せず保留（未確認）とする。basic-032 と同系統の論点
+- token-039 は確認済み。token-034・033・044〜050・059 は未確認のまま
+
+### 12.3 公式で確認できず保留・未確認のまま残すもの
+- 保留（8）: harness-058、recent-029、security-024・072、slash-040・052・009系（`/usage` のUltra）・066
+- 未確認（主なもの）: token-055、token-034、token-033、token-044〜050・059、security-035・047〜049・051、prompt-050・052・072・041〜045、recent-075・006、feature-062・061・049、basic-067（100件）・basic-060（`--settings`）
+- 推測で確定した判定はない
+
