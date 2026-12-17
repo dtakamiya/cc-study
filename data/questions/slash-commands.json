@@ -533,7 +533,7 @@
         "構文は`/effort [level|auto|status|ultracode [on|off]]`で、`ultracode`はeffortレベルではなく`/effort ultracode on|off`で切り替える独立のトグルであり、どのeffortレベルとも組み合わせて有効にできる"
       ],
       "correctIndex": 3,
-      "explanation": "`/effort [level|auto|status|ultracode [on|off]]`の形で、`level`には`low`・`medium`・`high`・`xhigh`・`max`などを指定でき、利用可能なレベルはモデルによって異なります。`ultracode`はeffortレベルではなく独立したトグルで（`/effort ultracode [on|off]`またはTabで切り替え、`on|off`引数はv2.1.284以降）、どのeffortレベルでも有効にできます。`effortLevel`設定や`CLAUDE_CODE_EFFORT_LEVEL`には指定できず、永続化されるのは`ultracode`キーです。`auto`はそのモデルの保存済みレベルをクリアします。`max`は`CLAUDE_CODE_EFFORT_LEVEL`を設定していない限りセッション限定です。`/effort status`で現在の状態を確認でき、作業中に実行した場合の変更は次のメッセージから適用されます。"
+      "explanation": "`/effort [level|auto|status|ultracode [on|off]]`の形で、`level`には`low`・`medium`・`high`・`xhigh`・`max`などを指定でき、利用可能なレベルはモデルによって異なります。`ultracode`はeffortレベルではなく独立したトグルで（`/effort ultracode [on|off]`またはTabで切り替え、`on|off`引数はv2.1.284以降）、どのeffortレベルでも有効にできます。`effortLevel`設定や`CLAUDE_CODE_EFFORT_LEVEL`には指定できず、`ultracode`を永続化したい場合は設定の`ultracode`キーを自分で書きます（Claude Codeはこのキーを読むだけで書き込まず、`/effort ultracode`で入れた状態は現在のセッションだけに有効です）。`auto`はそのモデルの保存済みレベルをクリアします。`max`は`CLAUDE_CODE_EFFORT_LEVEL`を設定していない限りセッション限定です。`/effort status`で現在の状態を確認でき、作業中に実行した場合の変更は次のメッセージから適用されます。"
     },
     {
       "id": "slash-042",
