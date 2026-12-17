@@ -384,13 +384,13 @@
       "level": "advanced",
       "question": "agent teamsと通常のサブエージェント（Agent機能）の最も本質的な違いはどれですか？",
       "choices": [
-        "agent teamsのメンバーは共有タスクリストを介して自律的に連携し、メンバー同士が直接メッセージをやり取りできるが、サブエージェントはメインエージェントにのみ結果を報告する",
+        "agent teamsのメンバーは共有タスクリストを介して自律的に連携し、メンバー同士が直接メッセージをやり取りできるが、サブエージェントは呼び出し元に結果を返す設計で、共有タスクリストによる自己調整は行わない",
         "agent teamsのメンバーはファイル編集などの書き込み操作を行えず、読み取り専用の調査作業しか担当できない",
         "同じタスクを実行する場合、サブエージェントの方が構成上、agent teamsのメンバーより多くのトークンを消費する傾向がある",
         "agent teamsではメンバー全員が1つのコンテキストウィンドウを共有し、個別のコンテキストは持たない設計になっている"
       ],
       "correctIndex": 0,
-      "explanation": "サブエージェントは独立したコンテキストで作業しメインエージェントにのみ結果を返しますが、agent teamsのチームメイトは共有タスクリストで自己調整しながらメンバー間で直接メッセージを送り合える点が本質的に異なります。"
+      "explanation": "サブエージェントは独立したコンテキストで作業し、結果を呼び出し元に返します。一方、agent teamsのチームメイトは共有タスクリストで自己調整しながらメンバー間で直接メッセージを送り合える点が本質的に異なります。なお名前付きのサブエージェントには`SendMessage`で再開やメッセージ送信もできますが、共有タスクリストで自己調整する設計ではありません。"
     },
     {
       "id": "feature-031",
@@ -481,20 +481,20 @@
         "既存のサブエージェント定義を再利用する仕組みはなく、チームメイトを追加するたびにゼロから指示を書き直す必要がある"
       ],
       "correctIndex": 1,
-      "explanation": "チームメイトの生成時にサブエージェント定義を参照すると、その`tools`allowlistと`model`が適用され、本文はシステムプロンプトへの追加指示として付与されます。ただし`skills`と`mcpServers`フロントマターフィールドはチームメイトとして実行される際には適用されません。"
+      "explanation": "チームメイトの生成時にサブエージェント定義を参照すると、その`tools`allowlistと`model`が適用され、本文は（in-processのチームメイトでは）システムプロンプトへの追加指示として付与されます。一方、`skills`フロントマターフィールドは表示モードを問わず適用されず、`mcpServers`もin-processでは無視されます（split-paneのチームメイトには適用されます）。そのため、これらが変更なしにそのまま引き継がれるわけではありません。"
     },
     {
       "id": "feature-038",
       "level": "expert",
-      "question": "同じ名前のMCPサーバーが複数のスコープ（local・project・user・plugin）で定義されていた場合、Claude Codeはどのように解決しますか？",
+      "question": "同じMCPサーバーが複数の場所（local・project・user・plugin）で定義されていた場合、Claude Codeはどのように解決しますか？（local・project・userは名前、plugin・connectorsは接続先で重複を判定します）",
       "choices": [
         "設定した場所に関わらず、pluginスコープで配布された定義が他のどのスコープよりも優先される",
-        "local > project > user > plugin > claude.ai connectorsの優先順位で最も優先度の高い定義を1つだけ使用する（フィールドはマージされない）",
+        "local > project > user > plugin > claude.ai connectorsの優先順位で最も優先度の高い定義を1つだけ使用する（フィールドはマージされない。ただし`managedMcpServers`は最優先）",
         "定義の重複がそのままエラーとして扱われ、Claude Code自体が起動できなくなってしまう",
         "すべてのスコープに定義されたコマンドや環境変数の設定を自動的にマージして1つのサーバー定義に統合する"
       ],
       "correctIndex": 1,
-      "explanation": "同名のMCPサーバーが複数箇所で定義されている場合、local > project > user > plugin > claude.ai connectorsの優先順位に従い、最も優先度の高いスコープの定義がそのまま使われます。異なるスコープの設定がフィールド単位でマージされることはありません。"
+      "explanation": "同じMCPサーバーが複数箇所で定義されている場合、local > project > user > plugin > claude.ai connectorsの優先順位に従い、最も優先度の高い定義がそのまま使われます。重複の判定は、local・project・userの3スコープでは名前、pluginとconnectorsでは接続先（同じURLやコマンド）で行われます。異なるスコープの設定がフィールド単位でマージされることはありません。なお`claude -p`・Agent SDK・VS Codeではconnectorsがpluginより上位になり、managed設定の`managedMcpServers`はすべてより上位です。"
     },
     {
       "id": "feature-039",
@@ -564,7 +564,7 @@
     {
       "id": "feature-044",
       "level": "intermediate",
-      "question": "Claude Codeを自分のパイプラインに組み込みたいが、Anthropicインフラ上のスケジュール実行（Routines）ではなく自前のスクリプトから制御したい場合に適した実行方式はどれですか？",
+      "question": "Claude Codeを自分のパイプラインに組み込みたいが、Anthropicインフラ上のクラウドスケジュールタスク（旧Routines）ではなく自前のスクリプトから制御したい場合に適した実行方式はどれですか？",
       "choices": [
         "ヘッドレスモード（非対話モードでのCLI実行）",
         "Plan Mode",
@@ -572,7 +572,7 @@
         "acceptEditsモード"
       ],
       "correctIndex": 0,
-      "explanation": "ヘッドレスモード（`claude -p`などの非対話的なCLI実行）を使うと、自前のスクリプトやCI/CDパイプラインからClaude Codeを呼び出して制御できます。Anthropicインフラ側でスケジュール実行させたい場合はRoutinesが適しています。"
+      "explanation": "ヘッドレスモード（`claude -p`などの非対話的なCLI実行）を使うと、自前のスクリプトやCI/CDパイプラインからClaude Codeを呼び出して制御できます。Anthropicインフラ側でスケジュール実行させたい場合はクラウドスケジュールタスク（旧Routines）が適しています。"
     },
     {
       "id": "feature-045",
@@ -672,11 +672,11 @@
       "choices": [
         "`keep-coding-instructions: true`をfrontmatterに指定すると、Claude Codeの組み込みソフトウェアエンジニアリング指示を保持したまま、独自の指示を追加できる",
         "出力スタイルはサブエージェントにも自動的に継承され、サブエージェントの応答トーンも変化する",
-        "出力スタイルを切り替えると、既存の会話履歴の途中からでも即座に反映され、`/clear`や新規セッションを挟む必要はない",
+        "出力スタイルを切り替えても、既存の会話には反映されず、`/clear`で会話を消去するか新規セッションを開始するまで前のスタイルのまま動作する",
         "カスタム出力スタイルはCLAUDE.mdと同様、システムプロンプトの後にユーザーメッセージとして追加される仕組みである"
       ],
       "correctIndex": 0,
-      "explanation": "出力スタイルのfrontmatterで`keep-coding-instructions: true`を指定すると、Claude Codeの組み込みのソフトウェアエンジニアリング指示（変更範囲の絞り方、コメントの書き方、検証方法など）を維持したまま、追加の指示（トーンや出力形式など）を反映できる。出力スタイルはメイン会話にのみ適用され、サブエージェントは通常継承しない。変更はシステムプロンプトの書き換えのため`/clear`または新規セッションを経てから反映される。"
+      "explanation": "出力スタイルのfrontmatterで`keep-coding-instructions: true`を指定すると、Claude Codeの組み込みのソフトウェアエンジニアリング指示（変更範囲の絞り方、コメントの書き方、検証方法など）を維持したまま、追加の指示（トーンや出力形式など）を反映できる。出力スタイルはメイン会話にのみ適用され、サブエージェントは通常継承しない。セッション途中で切り替えた場合は、次のメッセージから新しいスタイルが使われ、`/clear`は不要である（v2.1.251より前は`/clear`の後にのみ反映されていた）。"
     },
     {
       "id": "feature-053",
@@ -696,13 +696,13 @@
       "level": "advanced",
       "question": "Checkpointing（チェックポイント機能）の制限事項として、公式ドキュメントに明記されているものはどれですか？",
       "choices": [
-        "rmやmvなど、Bashコマンドによって行われたファイル変更は/rewindで元に戻せない",
+        "Claudeの編集ツールを経由せず、rmやmvなどBashコマンドだけで行われたファイル変更は/rewindで元に戻せない",
         "チェックポイントはセッションを終了すると同時にすべて完全に削除され、二度と復元できない",
         "Editツールによる変更は記録されるが、Writeツールによる新規ファイル作成は記録されない",
         "チェックポイントの保持数に上限はなく、セッション中のすべての変更が無期限に保存される"
       ],
       "correctIndex": 0,
-      "explanation": "Checkpointingが記録するのはClaudeのファイル編集ツール（Edit/Write/NotebookEditなど）による変更のみです。rmやmv、cpのようにBashコマンド経由で行われたファイル変更は追跡対象外のため、/rewindで元に戻すことはできません。また、チェックポイントはセッションとともに保存され、既定では直近100件のスナップショットが保持され、セッションごと30日後に削除されます（cleanupPeriodDaysで変更可能）。"
+      "explanation": "Checkpointingが記録するのはClaudeのファイル編集ツール（Edit/Write/NotebookEditなど）による変更です。rmやmvのようにBashコマンドだけで行われたファイル変更は追跡されないため、/rewindで元に戻せません。なお、Claudeが編集ツールで一度でも編集したファイルは、その後のBashによる変更も含めて/rewindで戻ります。また、チェックポイントはセッションとともに保存され、既定では直近100件のスナップショットが保持され、セッションごと30日後に削除されます（cleanupPeriodDaysで変更可能）。"
     },
     {
       "id": "feature-055",
@@ -741,7 +741,7 @@
         "サンドボックスに起因する失敗は例外なくallowUnsandboxedCommandsの設定値に関わらず即座にセッションが終了する"
       ],
       "correctIndex": 1,
-      "explanation": "サンドボックス制約でコマンドが失敗すると、Claude Codeは失敗を分析し、dangerouslyDisableSandboxパラメータを付けてサンドボックス外で再実行を試みることがあります。この再実行は通常の権限フローを経由し、デフォルトモードでは確認プロンプトが表示され、auto modeではクラシファイアが判定します。sandbox.allowUnsandboxedCommandsをfalseに設定するとこのエスケープハッチ自体を無効化でき、その場合はすべてのコマンドがサンドボックス内で実行されるかexcludedCommandsに明示的にリストされている必要があります。"
+      "explanation": "サンドボックス制約でコマンドが失敗すると、Claude Codeは失敗を分析し、dangerouslyDisableSandboxパラメータを付けてサンドボックス外で再実行を試みることがあります。この再実行は通常の権限フローを経由し、Manualモード（手動承認）では確認プロンプトが表示され、auto modeではクラシファイアが判定します。sandbox.allowUnsandboxedCommandsをfalseに設定するとこのエスケープハッチ自体を無効化でき、その場合はすべてのコマンドがサンドボックス内で実行されるかexcludedCommandsに明示的にリストされている必要があります。"
     },
     {
       "id": "feature-058",
@@ -754,7 +754,7 @@
         "settings.json内のsubagentStatusLineフィールド"
       ],
       "correctIndex": 1,
-      "explanation": "プラグインのルートにmonitors/monitors.jsonファイルを置くと、バックグラウンドモニターの配列を定義できます。各エントリのcommandが出力する標準出力の各行が、セッション中Claudeへの通知として届けられます。Claude Codeはプラグインが有効な間、指示なしに各モニターを自動的に起動します。なおsettings.jsonのsubagentStatusLineはプラグインが適用できるデフォルト設定の一つですが、監視機能とは無関係です。"
+      "explanation": "プラグインのルートにmonitors/monitors.jsonファイルを置くと、バックグラウンドモニターの配列を定義できます（plugin.jsonの`experimental.monitors`で宣言することもできます）。各エントリのcommandが出力する標準出力の各行が、セッション中Claudeへの通知として届けられます。Claude Codeはプラグインが有効な間、指示なしに各モニターを自動的に起動しますが、`-p`（非対話）実行では起動しません。"
     },
     {
       "id": "feature-059",
@@ -845,7 +845,7 @@
         "Claude Codeが権限確認やアイドル状態などの通知を送信する際に発火し、決定を制御する機能は持たず副作用（デスクトップ通知の送出など）のためだけに使われる"
       ],
       "correctIndex": 3,
-      "explanation": "NotificationフックはClaude Codeが権限確認プロンプトやアイドル状態の通知（`notificationType`が`permission_prompt`や`idle_prompt`など）を送信する際に発火します。他の多くのフックと異なり処理をブロックする決定制御の仕組みは持たず、デスクトップ通知の送出などの副作用のためだけに使われます。"
+      "explanation": "NotificationフックはClaude Codeが権限確認プロンプトやアイドル状態の通知（`notification_type`が`permission_prompt`や`idle_prompt`など）を送信する際に発火します。他の多くのフックと異なり処理をブロックする決定制御の仕組みは持たず、デスクトップ通知の送出などの副作用のためだけに使われます。"
     },
     {
       "id": "feature-067",
@@ -871,7 +871,7 @@
         "MCPサーバーのプロンプトは内部処理専用であり、ユーザーが直接呼び出す手段は用意されていない"
       ],
       "correctIndex": 2,
-      "explanation": "MCPサーバーが公開するプロンプトは、`/`を入力したときのコマンド一覧に`/mcp__サーバー名__プロンプト名`という形式で表示され、スラッシュコマンドとして実行できます（例: `/mcp__github__pr_review 456`）。引数はスペース区切りで渡し、プロンプトの実行結果は会話へ直接注入されます。なお`@`記法はプロンプトではなくMCPの「リソース」を参照するためのもので、`@server:protocol://resource/path`の形式を使います。"
+      "explanation": "MCPサーバーが公開するプロンプトは、`/`を入力したときのコマンド一覧に`/サーバー名:プロンプト名 (MCP)`という形式で表示され、スラッシュコマンドとして実行できます。`/mcp__サーバー名__プロンプト名`の形式で入力しても実行できます（例: `/mcp__github__pr_review 456`）。引数はスペース区切りで渡し、プロンプトの実行結果は会話へ直接注入されます。なお`@`記法はプロンプトではなくMCPの「リソース」を参照するためのもので、`@server:protocol://resource/path`の形式を使います。"
     },
     {
       "id": "feature-069",
@@ -923,7 +923,7 @@
         "`/config`"
       ],
       "correctIndex": 1,
-      "explanation": "`/context` はコンテキスト使用量をカテゴリ別に表示し、Memory files の項目で実際に読み込まれた CLAUDE.md・自動メモリを確認できます。`/memory` はメモリファイルを開いて編集するコマンドで、「どれが読み込まれたか」の確認は `/context` の役割です。"
+      "explanation": "`/context all` はコンテキスト使用量をカテゴリ別に表示し、Memory files の項目で実際に読み込まれた CLAUDE.md・自動メモリの一覧を確認できます（素の `/context` では各一覧が上位の行に切り詰められることがあります）。`/memory` はメモリファイルを開いて編集するコマンドで、「どれが読み込まれたか」の確認は `/context all` の役割です。"
     },
     {
       "id": "feature-073",

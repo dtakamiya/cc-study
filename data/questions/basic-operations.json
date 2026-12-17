@@ -21,12 +21,12 @@
       "question": "会話をクリアして新しいセッションを始めるスラッシュコマンドはどれですか？",
       "choices": [
         "/clear",
-        "/reset",
-        "/new",
+        "/wipe",
+        "/flush",
         "/restart"
       ],
       "correctIndex": 0,
-      "explanation": "`/clear` で会話履歴をクリアして新しいセッションを開始できます。"
+      "explanation": "`/clear` で会話履歴をクリアして新しいセッションを開始できます。`/reset` と `/new` は `/clear` のエイリアスで、同じ動作をします。"
     },
     {
       "id": "basic-003",
@@ -182,7 +182,7 @@
         "/loop"
       ],
       "correctIndex": 3,
-      "explanation": "`/loop` は現在のCLIセッション内でプロンプトを繰り返し実行する仕組みで、新しい会話を始めると停止します。マシン停止中も実行させたい場合はRoutines、ローカルファイルへの直接アクセスが必要な場合はデスクトップアプリのスケジュールタスク、リポジトリイベント連動ならGitHub Actionsが適しています。"
+      "explanation": "`/loop` は現在のCLIセッション内でプロンプトを繰り返し実行する仕組みで、新しい会話を始めると停止します。マシン停止中も実行させたい場合はクラウドのスケジュールタスク（旧Routines、`/schedule`）、ローカルファイルへの直接アクセスが必要な場合はデスクトップアプリのスケジュールタスク、リポジトリイベント連動ならGitHub Actionsが適しています。"
     },
     {
       "id": "basic-015",
@@ -215,13 +215,13 @@
       "level": "beginner",
       "question": "直前に送ったプロンプトの時点まで会話やコードを巻き戻したいとき、プロンプト入力欄が空の状態でEscキーを2回押すか、実行するスラッシュコマンドはどれですか？",
       "choices": [
-        "/undo",
+        "/revert",
         "/back",
-        "/checkpoint",
+        "/restore",
         "/rewind"
       ],
       "correctIndex": 3,
-      "explanation": "`/rewind`（またはプロンプト入力欄が空の状態でEscキーを2回）を実行するとリワインドメニューが開き、送信した各プロンプトの時点まで会話やコードを戻せます。"
+      "explanation": "`/rewind`（またはプロンプト入力欄が空の状態でEscキーを2回）を実行するとリワインドメニューが開き、送信した各プロンプトの時点まで会話やコードを戻せます。`/undo` や `/checkpoint` は `/rewind` のエイリアスです。"
     },
     {
       "id": "basic-018",
@@ -308,11 +308,11 @@
       "choices": [
         "編集ツール以外による変更も含め、全てのファイル変更が無条件に復元できる",
         "Gitリポジトリとして初期化されていないディレクトリでは基本的に使用できない",
-        "bashコマンド（rmやmvなど）によるファイル変更は追跡・復元できない",
+        "Bashコマンド（rmやmvなど）だけで変更されたファイルは追跡されず、rewindで復元できない",
         "バックグラウンドのサブエージェントが行った変更も標準設定のままで復元できる"
       ],
       "correctIndex": 2,
-      "explanation": "チェックポイントはClaudeのファイル編集ツールによる変更のみを追跡します。`rm`や`mv`などbashコマンドによるファイル変更は追跡対象外で、rewindで元に戻すことはできません。"
+      "explanation": "チェックポイントはClaudeのファイル編集ツールによる変更を追跡します。Claudeが編集ツールで一度編集したファイルは、その後にBashコマンドで加えられた変更も`/rewind`で元に戻せますが、`rm`や`mv`などBashコマンドだけが変更したファイルは追跡されず、巻き戻されません。そうしたファイルはGitなどのバージョン管理で戻します。"
     },
     {
       "id": "basic-025",
@@ -408,15 +408,15 @@
     {
       "id": "basic-032",
       "level": "advanced",
-      "question": "約1時間以上非アクティブで文脈が10万トークンを超えた長時間セッションを`--continue`や`--resume`で再開した際、Pro/Maxプランで表示されることがある「Resume from summary」ダイアログの動作として正しいものはどれですか？",
+      "question": "長時間のセッションを`--continue`や`--resume`で再開した際、通常の「Resume this conversation?」ダイアログとは別に表示されることがある「Resume from summary」オプションを選んだときの動作として正しいものはどれですか？",
       "choices": [
-        "/compactを即座に実行し、要約・直近のやり取り・最近読んだファイルで会話を置き換える",
         "それまでの会話をすべて破棄し、完全に新規のセッションとして開始する",
         "会話履歴には手を付けず、ファイルへの変更内容のみを破棄する",
-        "現在のセッションの内容を別のプロジェクトディレクトリへ移動する"
+        "現在のセッションの内容を別のプロジェクトディレクトリへ移動する",
+        "保存済みのバックグラウンド要約から会話を継続し、利用上限の消費を抑える"
       ],
-      "correctIndex": 0,
-      "explanation": "「Resume from summary」を選ぶと`/compact`が即座に実行され、全履歴の要約1回のリクエストの後、要約・直近のやり取り・最近読んだファイル最大5件に置き換えられた状態で会話が継続します。"
+      "correctIndex": 3,
+      "explanation": "「Resume from summary」を選ぶと、保存済みのバックグラウンド要約（`precomputeCompactionEnabled`で事前に作られる要約）から会話を継続し、利用上限の消費を抑えられます。このダイアログで「Don't ask again」を選ぶと、「Resume this conversation?」ダイアログも表示されなくなります。"
     },
     {
       "id": "basic-033",
@@ -442,7 +442,7 @@
         "使用中のモデルの種類によらず、常に固定値200000を分母として割合が算出される"
       ],
       "correctIndex": 1,
-      "explanation": "`used_percentage`は入力側のトークン（input_tokens + cache_creation_input_tokens + cache_read_input_tokens）のみから算出され、output_tokensは含まれません。"
+      "explanation": "`used_percentage`は入力側のトークン（input_tokens + cache_creation_input_tokens + cache_read_input_tokens）のみから算出され、output_tokensは含まれません。ローカルセッションでは、この合計（`total_input_tokens`）をauto-compactウィンドウに対する割合として表します（auto-compactが無効のときは`context_window_size`に対する割合。v2.1.336より前は常に`context_window_size`基準でした）。"
     },
     {
       "id": "basic-035",
@@ -482,19 +482,6 @@
       ],
       "correctIndex": 3,
       "explanation": "チェックポイント機能はシンボリックリンクやハードリンクされたファイルを巻き戻せません。該当パスはスキップされ、「Restored the code, but skipped N files」という警告が表示されます。スキップされたファイルは現在の内容のまま維持されます。"
-    },
-    {
-      "id": "basic-038",
-      "level": "expert",
-      "question": "組織内で複数メンバーがステータスラインの`subagentStatusLine`設定を使い、エージェントパネルのサブエージェント行の表示をカスタマイズする場合、スクリプトが標準出力に書き出すべき形式はどれですか？",
-      "choices": [
-        "カンマ区切りのCSV形式でタスクIDと表示内容の2列を出力する",
-        "タスクIDを省略し、全サブエージェント共通の固定文字列のみを出力する",
-        "行ごとに{\"id\": \"<task id>\", \"content\": \"<row body>\"}形式のJSONを1行ずつ出力する",
-        "開始タグと終了タグを含むXMLタグで表示内容全体を囲んで出力する"
-      ],
-      "correctIndex": 2,
-      "explanation": "`subagentStatusLine`のコマンドは、上書きしたい行ごとに`{\"id\": \"<task id>\", \"content\": \"<row body>\"}`形式のJSON行を標準出力に書き出します。idを省略した行はデフォルト表示のまま維持されます。"
     },
     {
       "id": "basic-039",
@@ -551,15 +538,15 @@
     {
       "id": "basic-043",
       "level": "beginner",
-      "question": "Claude Codeがインストール・利用可能な環境として案内されていないものはどれですか？",
+      "question": "Claude Codeの利用環境として公式に案内されていないものはどれですか？",
       "choices": [
         "ターミナル（CLI）",
         "VS CodeやJetBrainsなどのIDE拡張",
-        "専用に開発されたスマートフォン向けネイティブアプリ",
+        "ゲーム機（PlayStationやNintendo Switchなど）向けの専用アプリ",
         "Claude Desktopアプリやブラウザ（Web）"
       ],
       "correctIndex": 2,
-      "explanation": "Claude Codeはターミナル、VS Code・JetBrainsなどのIDE拡張、Claude Desktopアプリ、Webブラウザといった複数の環境で利用できますが、専用のスマートフォンネイティブアプリという形態は案内されていません。"
+      "explanation": "Claude Codeはターミナル、VS Code・JetBrainsなどのIDE拡張、Claude Desktopアプリ、Webブラウザ（デスクトップブラウザおよびiOS/Android向けClaudeアプリ）といった複数の環境で利用できます。ゲーム機向けの専用アプリは公式には案内されていません。"
     },
     {
       "id": "basic-044",
@@ -650,7 +637,7 @@
         "settings.jsonの全キーが読み込まれる一方で、スキルとサブエージェントは読み込み対象外になる"
       ],
       "correctIndex": 1,
-      "explanation": "追加ディレクトリは「ファイルアクセスを広げるだけで、完全な設定ルートにはならない」のが原則ですが、いくつか例外があります。`.claude/skills/`はライブリロードつきで、`.claude/commands/`と`.claude/agents/`はライブリロードなしで読み込まれます。settings.jsonからは`enabledPlugins`と`extraKnownMarketplaces`の2キーのみ。CLAUDE.md・`.claude/rules/`・CLAUDE.local.mdは`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`を設定したときだけ読み込まれます。なおこれらの例外が適用されるのは`--add-dir`フラグと`/add-dir`コマンドで追加した場合のみで、settingsの`permissions.additionalDirectories`に列挙したディレクトリはファイルアクセスのみを与え、上記の設定を一切読み込みません。"
+      "explanation": "追加ディレクトリは「ファイルアクセスを広げるだけで、完全な設定ルートにはならない」のが原則ですが、いくつか例外があります。`.claude/skills/`はライブリロードつきで、`.claude/commands/`と`.claude/agents/`はライブリロードなしで読み込まれます。settings.jsonからは`enabledPlugins`と`extraKnownMarketplaces`の2キーのみ。CLAUDE.md・`.claude/rules/`・CLAUDE.local.mdは`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`を設定したときだけ読み込まれます。なおこれらの例外が適用されるのは`--add-dir`フラグと`/add-dir`コマンドで追加した場合のみで、settingsの`permissions.additionalDirectories`に列挙したディレクトリは、原則としてファイルアクセスのみを与えます（v2.1.349以降は、`.claude/settings.local.json`に列挙したディレクトリからスキル・コマンド・サブエージェントを読み込めます）。また、v2.1.326以降は未信頼フォルダに対する`--add-dir`・`/add-dir`でトラストプロンプトが表示されます。"
     },
     {
       "id": "basic-051",
@@ -813,13 +800,13 @@
       "level": "intermediate",
       "question": "対話モードで画面表示が乱れた（garbled）ときに再描画するための`Ctrl+L`の動作として正しいものはどれですか？",
       "choices": [
-        "`Ctrl+L`を1回押すと画面が全て再描画され、続けてもう一度押すと`/clear`相当の処理が実行されて入力内容と会話履歴の両方が消える",
+        "`Ctrl+L`を押すと、入力内容と会話履歴を保持したまま画面全体が強制的に再描画される",
         "`Ctrl+L`は入力欄のテキストのみを消去する操作であり、画面の再描画機能は持たない",
         "`Ctrl+L`は会話履歴をログファイルへ書き出すためのショートカットである",
         "`Ctrl+L`はデフォルトでは何の機能にも割り当てられておらず、`/keybindings`で設定して初めて使えるようになる"
       ],
       "correctIndex": 0,
-      "explanation": "`Ctrl+L`は入力内容と会話履歴を保持したまま画面を強制的に再描画し、表示が乱れた場合の復旧に使えます。フルスクリーンレンダリングでは、1回押すと再描画とともに「もう一度押すと`/clear`を実行する」というヒントが表示され、2秒以内にもう一度押すと実際に`/clear`が実行されて新しい会話が始まります。"
+      "explanation": "`Ctrl+L`は入力内容と会話履歴を保持したまま画面を強制的に再描画し、表示が乱れた場合の復旧に使えます。v2.1.238より前は2秒以内にもう一度押すと`/clear`が実行されましたが、現在は再描画のみで会話はクリアされません。"
     },
     {
       "id": "basic-064",
@@ -827,12 +814,12 @@
       "question": "`/btw`で表示されたside questionの回答オーバーレイにおいて、`f`キーを押すと何が起きますか？",
       "choices": [
         "質問と回答のテキストがクリップボードにMarkdown形式でコピーされ、他のドキュメントやメモへそのまま貼り付けて再利用できるようになる",
-        "元の会話に加えてそのside questionと回答も実際のターンとして含む新しいセッションへフォーク（分岐）し、フル機能のツールアクセスを持った状態で続きを進められる",
+        "そのside questionと回答を引き継いだforked subagentが起動し、フル機能のツールアクセスで続きを進められる。利用者は現在のセッションに留まる",
         "オーバーレイに表示されている過去のside question一覧がすべてクリアされ、それまでの問答履歴は画面上から見えなくなる",
         "side questionの回答をテキストファイルとして保存するための、保存先パスを指定するダイアログがその場で開く"
       ],
       "correctIndex": 1,
-      "explanation": "`/btw`のside questionはツールアクセスを持たず会話履歴にも追加されない一時的な問答ですが、オーバーレイで`f`キーを押すと、元の会話にそのside questionと回答を実際のトランスクリプトとして含んだ新しいセッションにフォークされ、フルのツールアクセスを持って続きを進められます（ローカルセッションのみで利用可能）。元のセッションはそのまま`/resume`で参照できます。"
+      "explanation": "`/btw`のside questionはツールアクセスを持たず会話履歴にも追加されない一時的な問答ですが、オーバーレイで`f`キーを押すと、親の会話とそのside questionおよび回答を引き継いだforked subagentが起動し、フルのツールアクセスで続きを進められます。利用者は現在のセッションに留まり、フォークはプロンプト下のパネルで確認できます（ローカルセッションのみで利用可能）。"
     },
     {
       "id": "basic-065",
@@ -878,13 +865,13 @@
       "level": "expert",
       "question": "バックグラウンドで実行中のBashコマンドが、ユーザーの明示的な停止操作なしに自動終了させられる条件として、公式ドキュメントに記載されているものはどれですか？",
       "choices": [
-        "経過時間が30分を超えたとき、所有者にかかわらず一律に終了させられる",
+        "ローカルの対話セッションでは、経過時間が30分を超えると一律に終了させられる",
         "出力が5GBを超えたとき終了させられ、その理由がstderrに書き出される",
         "一定時間ログ出力がないと停止したとみなされて終了させられる",
         "コンテキストのコンパクションが実行されたタイミングで終了させられる"
       ],
       "correctIndex": 1,
-      "explanation": "公式ドキュメントのBackground Bash commandsの節には、バックグラウンドタスクは出力が5GBを超えると自動的に終了させられ、その理由を説明するメモがstderrに書かれると明記されています。このほか、macOSとLinuxではOSがメモリ圧迫を通知し、かつセッションが30分以上アイドルでターンもサブエージェントも実行中でない場合に終了させられます（`CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP`で無効化可）。サブエージェントが所有するバックグラウンドコマンドは代わりに60分で終了し、`CLAUDE_SUBAGENT_BG_SHELL_MAX_MS`でミリ秒単位に調整できます。つまり30分という数字はアイドル条件であって一律の実行時間上限ではありません。"
+      "explanation": "公式ドキュメントのBackground Bash commandsの節には、バックグラウンドタスクは出力が5GBを超えると自動的に終了させられ、その理由を説明するメモがstderrに書かれると明記されています。このほか、macOSとLinuxではOSがメモリ圧迫を通知し、かつセッションが30分以上アイドルでターンもサブエージェントも実行中でない場合に終了させられます（`CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP`で無効化可）。ターミナル・デスクトップアプリ・VS Code拡張で操作するローカルセッションのバックグラウンドコマンドには時間制限がなく、30分という数字はアイドル条件であって一律の実行時間上限ではありません。時間制限（既定30分、最大2時間）が適用されるのは、`-p`実行・Agent SDK・CIジョブ・クラウドセッションなどの無人セッションです。"
     },
     {
       "id": "basic-069",
@@ -923,7 +910,7 @@
         "セッション中に実行したBashコマンドの履歴が時系列で並び、選んだコマンドをそのまま再実行できる"
       ],
       "correctIndex": 1,
-      "explanation": "`Ctrl+T`が切り替えるのはClaudeが多段階の作業を計画するために作成したToDoチェックリストで、一度に最大5件が表示されます。チェックリスト項目がまだ無い場合は押しても見た目が変わりません。実行中のシェルやサブエージェントを見るのはバックグラウンドタスクビューであり、`/tasks`が担当します。なお`CLAUDE_CODE_TASK_LIST_ID`を設定すると`~/.claude/tasks/`配下の名前付きディレクトリを使い、複数セッションでタスクリストを共有できます。ただしOpus 4.8・Sonnet 5・Fable 5・Mythos 5以降では、Claudeが書面のチェックリストなしで多段階作業を追跡するためClaude Codeがこのリストを埋めるツールを提供せず、リストは空のままになります（`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`でオプトイン可能）。"
+      "explanation": "`Ctrl+T`が切り替えるのはClaudeが多段階の作業を計画するために作成したToDoチェックリストで、一度に最大5件が表示されます。チェックリスト項目がまだ無い場合は押しても見た目が変わりません。実行中のシェルやサブエージェントを見るのはバックグラウンドタスクビューであり、`/tasks`が担当します。なお`CLAUDE_CODE_TASK_LIST_ID`を設定すると`~/.claude/tasks/`配下の名前付きディレクトリを使い、複数セッションでタスクリストを共有できます。ただしこのリストを埋めるタスク管理ツールが既定で提供されるのはOpus 4.7、Sonnet 4.6、Haiku 4.5およびそれ以前のモデルのみで、それ以外のモデルではリストは空のままです（`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`でオプトイン可能）。"
     },
     {
       "id": "basic-072",
@@ -967,7 +954,7 @@
     {
       "id": "basic-075",
       "level": "intermediate",
-      "question": "プロンプト入力欄に800文字を超える（または2行を超える）テキストを貼り付けたときの動作として正しいものはどれですか？",
+      "question": "プロンプト入力欄に800文字を超える（または3行を超える）テキストを貼り付けたときの動作として正しいものはどれですか？",
       "choices": [
         "800文字を超える貼り付けは切り詰められ、超過分はClaudeに送信されない",
         "プレースホルダーの文字列 [Pasted text #1] がそのままClaudeへ送られる",
@@ -1001,7 +988,7 @@
         "サブエージェント所有のコマンドのみが対象で、通常のバックグラウンドコマンドは対象外"
       ],
       "correctIndex": 1,
-      "explanation": "macOSとLinuxでは、OSがメモリ逼迫を通知した際、セッションが30分以上アイドルであり、かつターンもサブエージェントも実行中でない場合に限り、Claude Codeは実行中のバックグラウンドタスクを終了します。CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAPを1にすると無効化できます。出力が5GBを超えた場合の自動終了は別の条件で、サブエージェント所有のコマンドはさらに60分の上限（CLAUDE_SUBAGENT_BG_SHELL_MAX_MSで調整可能）が適用されます。"
+      "explanation": "macOSとLinuxでは、OSがメモリ逼迫を通知した際、セッションが30分以上アイドルであり、かつターンもサブエージェントも実行中でない場合に限り、Claude Codeは実行中のバックグラウンドタスクを終了します。CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAPを1にすると無効化できます。出力が5GBを超えた場合の自動終了は別の条件です。また、`-p`実行やクラウドセッションなどの無人セッションでは、バックグラウンドコマンドに別途時間制限（既定30分、最大2時間）が適用されます。"
     }
   ]
 }
