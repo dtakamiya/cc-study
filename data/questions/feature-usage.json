@@ -910,7 +910,7 @@
         "`~/.claude/settings.json`"
       ],
       "correctIndex": 0,
-      "explanation": "全プロジェクト共通の個人設定は「User instructions」スコープにあたり、`~/.claude/CLAUDE.md` に置きます。`./CLAUDE.local.md` は現在のプロジェクト限定の個人設定（gitignore 推奨）、`.claude/rules/` はプロジェクトの指示をトピック別に分割する仕組み、`settings.json` は権限や環境変数などの設定ファイルで、指示文を書く場所ではありません。"
+      "explanation": "全プロジェクト共通の個人設定は「User instructions」スコープにあたり、`~/.claude/CLAUDE.md` に置きます。`./CLAUDE.local.md` は現在のプロジェクト限定の個人設定（gitignore 推奨）、`.claude/rules/` はプロジェクトの指示をトピック別に分割する仕組み、`settings.json` は権限や環境変数などの設定ファイルで、指示文を書く場所ではありません。なお`CLAUDE_CONFIG_DIR`を設定している場合、ユーザー指示はそのディレクトリの`CLAUDE.md`になり、v2.1.347以降は`~/.claude`側のファイルが読み込まれなくなることがあります。"
     },
     {
       "id": "feature-072",

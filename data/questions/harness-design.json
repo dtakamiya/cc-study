@@ -39,7 +39,7 @@
         "`~/.claude/CLAUDE.md`"
       ],
       "correctIndex": 3,
-      "explanation": "`~/.claude/CLAUDE.md`はユーザーインストラクションのスコープで、そのユーザーが使うすべてのプロジェクトに適用される個人の設定を書く場所です。プロジェクト固有の共有指示は`./CLAUDE.md`、個人的なプロジェクト固有設定は`./CLAUDE.local.md`に書きます。"
+      "explanation": "`~/.claude/CLAUDE.md`はユーザーインストラクションのスコープで、そのユーザーが使うすべてのプロジェクトに適用される個人の設定を書く場所です。プロジェクト固有の共有指示は`./CLAUDE.md`、個人的なプロジェクト固有設定は`./CLAUDE.local.md`に書きます。なお`CLAUDE_CONFIG_DIR`を設定している場合、ユーザー指示は`~/.claude/CLAUDE.md`ではなくそのディレクトリの`CLAUDE.md`になります（v2.1.347以降、`~/.claude`側の指示ファイルは読み込まれなくなることがあります）。"
     },
     {
       "id": "harness-004",
