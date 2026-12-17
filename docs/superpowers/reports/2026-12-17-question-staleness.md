@@ -499,3 +499,52 @@
 - 未確認（主なもの）: token-055、token-034、token-033、token-044〜050・059、security-035・047〜049・051、prompt-050・052・072・041〜045、recent-075・006、feature-062・061・049、basic-067（100件）・basic-060（`--settings`）
 - 推測で確定した判定はない
 
+
+## 13. 問題JSONへの反映結果（2026-12-17）
+
+第11節の方針に従い反映した。第2〜12節の問題数は反映前の610問。反映後は608問（削除2）。
+
+### 13.1 件数
+- 修正: 62項目（第11節のとおり）。うち feature-054 は、指摘にはない選択肢側の限定（「Bashだけの変更は戻せない」）も併せて行った
+- 削除: 2問（basic-038、security-061）。いずれも他問題の解説からの参照はなかった。IDは再利用していない
+- 入れ替え（recent-features、updatePolicy=replace）: 8問削除・8問追加。nextIdSeq 87→95。総数は61問のまま
+- 変更しなかったもの: 保留8項目（harness-058、recent-029、security-024・072、slash-009系・040・052・066）と、未確認のもの。security-079・basic-050 の追記のうち、basic-050 は解説に1文を追記した
+
+### 13.2 recent-features の入れ替え
+削除（8）: recent-069, 060, 058, 051, 065, 066, 032, 071。理由: self-hosted-runner の運用細部（058・051）、channel の request_id の文字種（060）、`CLAUDE_CODE_MESSAGING_TOKEN`（069）、marketplace `command` ソース（065・066）、Artifact 無効化の否定形トリビア（032）、sandbox.ripgrep のスコープ（071。029 と論点が重複）など、直近の新機能として学習価値が低い、または他問題と重複するもの。クロスセッション系は13問に偏っていたため、069 を外して圧縮した。
+
+追加（8）と出典（すべて公式）:
+
+| ID | レベル | 内容 | 出典 |
+|---|---|---|---|
+| recent-087 | advanced | サンドボックスが認証情報を既定で隠す（v2.1.341〜） | https://code.claude.com/docs/en/sandbox-reference |
+| recent-088 | intermediate | 繰り返しタスクの期限 7日→30日（v2.1.330〜） | https://code.claude.com/docs/en/scheduled-tasks |
+| recent-089 | advanced | MCPイベント購読（公開ベータ） | https://code.claude.com/docs/en/mcp |
+| recent-090 | intermediate | MCPツール呼び出しの自動バックグラウンド化 | https://code.claude.com/docs/en/mcp |
+| recent-091 | advanced | hook の `onFailure: "block"` | https://code.claude.com/docs/en/hooks |
+| recent-092 | intermediate | `/code-review` の REVIEW.md 対応と既定の指摘絞り込み | https://code.claude.com/docs/en/code-review-local |
+| recent-093 | advanced | `permissions.denyInsteadOfPrompting` | https://code.claude.com/docs/en/settings-reference 、https://code.claude.com/docs/en/settings |
+| recent-094 | beginner | git アドレスからのプラグイン導入 | https://code.claude.com/docs/en/discover-plugins |
+
+採用しなかった候補: アイドル時の自動コンパクション（token-072 で扱うため重複）、Claude Platform 組み込みプラグイン（公式ドキュメントで裏取りできない）、`/eval-builder`（ベータで本文未取得）。MCPイベント購読・MCPタスクは changelog と公式ページで版番号が食い違うため、問題文に版番号を入れていない。
+
+### 13.3 最終問題数
+| 領域 | 反映前 | 反映後 |
+|---|---|---|
+| basic-operations | 77 | 76 |
+| feature-usage | 81 | 81 |
+| harness-design | 74 | 74 |
+| prompt-design | 79 | 79 |
+| recent-features | 61 | 61 |
+| security-permissions | 82 | 81 |
+| slash-commands | 76 | 76 |
+| token-efficiency | 80 | 80 |
+| 合計 | 610 | 608 |
+
+各レベル10問以上（最少は recent-features の expert 12問）。ID は全領域で一意（608）。
+
+### 13.4 検証
+- `node --test`: 109件すべて成功
+- 全領域のスキーマ・ID一意性・choices4要素かつ重複なし・correctIndex 範囲・各レベル10問以上を node で確認
+- 静的サーバー（`python3 -m http.server`）で index.html・quiz.html・result.html と全8領域の JSON が HTTP 200 で取得でき、画面側ロジック（`selectQuestions`・`shuffleChoices`・`scoreStage`）で全32ステージが10問ずつ抽出できることを確認。ブラウザでの目視表示は未確認
+- 残る注意: recent-features の correctIndex 分布は 0:22 / 1:14 / 2:13 / 3:12 と 0 に偏りが残る（既存の偏りで、今回の追加8問は 2・3 中心にして改善方向）

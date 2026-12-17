@@ -403,7 +403,7 @@
         "ローカルホストのみアクセス可能で、それ以外は管理者設定でのみ変更できる"
       ],
       "correctIndex": 0,
-      "explanation": "サンドボックスのネットワークアクセスはプロキシサーバーを通じて制御され、デフォルトで事前許可されたドメインはありません。コマンドが新しいドメインへのアクセスを必要とする最初のタイミングで承認を求められます。"
+      "explanation": "サンドボックスのネットワークアクセスはプロキシサーバーを通じて制御され、デフォルトで事前許可されたドメインはありません。未許可のホストへの扱いはモードによって異なり、Manual/acceptEditsモードでは承認を求められます（dontAskはブロック、bypassPermissionsはプロンプトなしで接続）。v2.1.349以降、未許可サイトへの接続はまず即座に失敗し、ターン終了後に承認カードで尋ねられます。許可するとClaudeが再試行します。"
     },
     {
       "id": "security-032",
@@ -670,13 +670,13 @@
       "level": "advanced",
       "question": "サンドボックス化されたBashツールで`docker`コマンドを実行しようとすると、どのような扱いになりますか？",
       "choices": [
-        "`docker`コマンドはサンドボックスと非互換であるため、`excludedCommands`に追加してサンドボックス外で実行する必要がある",
+        "`docker`コマンドが失敗する場合は、必要なコマンドに一致するパターン（例：`docker compose *`）を`excludedCommands`に追加してサンドボックス外で実行する必要がある",
         "`docker`コマンドは自動的にサンドボックス内のネットワーク制限のみを免除される",
         "`docker`コマンドはサンドボックスの`allowWrite`設定を追加するだけで問題なく動作する",
         "`docker`コマンドは他のBashコマンドと同様、追加設定なしでそのままサンドボックス内で正常に動作する"
       ],
       "correctIndex": 0,
-      "explanation": "公式ドキュメントのTroubleshooting項目に「dockerはサンドボックスと非互換であり、`docker *`を`excludedCommands`に追加してサンドボックス外で実行する必要がある」と明記されている。"
+      "explanation": "公式ドキュメントのTroubleshooting項目「Docker commands fail」では、必要なdockerコマンドだけに一致するパターン（例：`docker compose *`）を`sandbox.excludedCommands`に追加し、サンドボックス外で実行するよう案内されています。なお`cd`を付けたコマンドはサンドボックス内のままになる点に注意が必要です。"
     },
     {
       "id": "security-053",
@@ -685,24 +685,24 @@
       "choices": [
         "root権限であることが自動検出され、確認プロンプトなしの範囲がより一層拡大される",
         "root権限かどうかにかかわらず、通常のユーザーで実行した場合と全く同じ挙動になる",
-        "rootでの実行は通常ブロックされるが、認識されたサンドボックス内で実行している場合はこのチェックが自動的にスキップされる",
-        "root権限で実行した場合のみ、通常より厳格な確認プロンプトが逐一表示されるようになる"
+        "警告が表示されるだけで、root権限のままそのまま実行できる",
+        "起動が拒否される。root/sudoではない通常ユーザーで起動し直す必要がある"
       ],
-      "correctIndex": 2,
-      "explanation": "root/sudo実行と権限確認なし実行の組み合わせはシステム全体への無制限な変更を招きうるため通常はブロックされるが、サンドボックス環境内ではこのチェックが自動的にスキップされる。"
+      "correctIndex": 3,
+      "explanation": "LinuxとmacOSでは、root（sudo）で`--dangerously-skip-permissions`を使うと、システム全体への無制限な変更を招きうるため起動が拒否されます（`--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons`）。非rootユーザーで起動し直してください。コンテナで使う場合は、非rootユーザーで動くdevcontainerなどを利用します。"
     },
     {
       "id": "security-054",
       "level": "expert",
       "question": "サンドボックスのファイルシステム分離における読み取りのデフォルト挙動として正しいものはどれですか？",
       "choices": [
-        "`~/.aws/credentials`や`~/.ssh/`のような認証情報ファイルも含め、コンピュータ全体の読み取りがデフォルトで許可されており、保護するには`sandbox.credentials`等で個別にブロックする必要がある",
+        "`~/.aws/credentials`や`~/.ssh/`のような認証情報ファイルも含め、コンピュータ全体の読み取りがデフォルトで許可されており、保護するには個別にブロックする必要がある",
         "デフォルトでは作業ディレクトリ以外のあらゆる読み取りがブロックされ、`allowRead`で明示的に許可したパスのみ読み取れる",
         "認証情報ファイルは種類を問わずサンドボックス機構によって自動的に読み取り不可となる",
-        "読み取り権限は書き込み権限と常に同一のポリシーに従うため、書き込みが制限されているパスは読み取りも制限される"
+        "ほとんどのファイルは読み取れるが、`~/.ssh`や`~/.aws`など一部の一般的な認証情報の保存場所は既定で隠され、`~/.npmrc`や`~/.kube/config`、環境変数などは読み取れる"
       ],
-      "correctIndex": 0,
-      "explanation": "サンドボックスのデフォルトの読み取り挙動は「一部の拒否ディレクトリを除きコンピュータ全体を読み取り可能」であり、認証情報ファイルもこの既定で読み取り可能なまま残る。保護するには`sandbox.credentials`の`deny`/`mask`エントリ等を別途設定する必要がある。"
+      "correctIndex": 3,
+      "explanation": "サンドボックスの読み取りは「一部の拒否ディレクトリを除きコンピュータ全体を読み取り可能」が基本ですが、v2.1.341以降は主要な認証情報の場所が既定で隠されます（`~/.ssh`、`~/.aws`、`~/.config/gcloud`、`~/.azure`、`~/.okta`、`~/.vault-token`、`~/.gnupg`、Claude Codeのサインイントークンなど）。一方、npm・GitHub CLI・Git over HTTPS・Docker・Kubernetesの認証情報、環境変数、macOSのKeychainは対象外で、サンドボックス内から読み取れます。隠された場所を戻すには`allowRead`、隠す機能全体を切るには`sandbox.credentials.preset`を`\"none\"`にします。なおReadツールは別の仕組みなので、`Read(~/.aws/**)`のようなdenyルールが別途必要です。"
     },
     {
       "id": "security-055",
@@ -715,7 +715,7 @@
         "トラスト確認はプロジェクトの.claude/settings.jsonにあるallowルールには影響せず、Bashコマンドの確認プロンプトのみに関係する"
       ],
       "correctIndex": 0,
-      "explanation": "公式「Security」ページに、トラスト確認は初回のコードベース実行や新規MCPサーバー追加時に必要だが-pの非対話実行では無効化される旨が明記。ホームディレクトリ直起動時はセッション限りの信頼でディスク非保存（毎回再確認）、プロジェクトのサブディレクトリからはディレクトリ単位でディスクに保存される。プロジェクトのallowルールはこのトラスト承認後にのみ適用される。"
+      "explanation": "公式「Security」ページに、トラスト確認は初回のコードベース実行や新規MCPサーバー追加時に必要だが-pの非対話実行では表示されない旨が明記されています。ただし-pでは未信頼扱いとなり、プロジェクトの`.claude/settings.json`のallowルールは適用されません。信頼の保存単位は、gitリポジトリ内ではリポジトリルート、リポジトリ外では起動したディレクトリで、ホームディレクトリ直起動時はセッション限りの信頼でディスクに保存されません（毎回再確認）。プロジェクトのallowルールはこのトラスト承認後にのみ適用されます。"
     },
     {
       "id": "security-056",
@@ -783,19 +783,6 @@
       "explanation": "公式「Permission modes」ページのdontAskモード節によると、このモードは事前承認されていない呼び出しを自動拒否しますが、permissions.allowルールに一致する呼び出しは許可されます。ただし例外として、組み込みのAskUserQuestionツールと、組織側がrequiresUserInteractionと設定したMCPツールは、許可ルールに一致していても常に拒否されます。これはCI等の非対話環境で「回答を待つ」動作自体が成立しないためで、承認が本来必要な操作を裏で自動承認してしまわないための設計です。"
     },
     {
-      "id": "security-061",
-      "level": "advanced",
-      "question": "Bashの許可プロンプトが表示された際、Ctrl+Eを押すと得られる機能の説明として正しいものはどれですか？",
-      "choices": [
-        "コマンドの実行を裏側で開始しつつ、プロンプトの表示だけを一時的に隠す",
-        "コマンドの内容・実行理由・想定されるリスクをモデルに説明させ、Low/Med/Highのリスクラベル付きで表示する",
-        "そのコマンドを恒久的にallowルールへ自動登録し、以後確認なしで実行できるようにする",
-        "コマンドをサンドボックス環境に転送し、実際の実行結果を確認してから許可するか判断できるようにする"
-      ],
-      "correctIndex": 1,
-      "explanation": "Bash/PowerShellの権限プロンプトでCtrl+Eを押すと、コマンドの内容・実行理由・想定されるリスクについてモデルに説明を生成させ、Low risk/Med risk/High riskのラベル付きで表示します。説明の生成はCtrl+Eを押したときだけ行われ、毎回のプロンプトでは行われません。コマンドを実行するわけではなく、あくまで説明表示です（もう一度Ctrl+Eを押すと非表示に戻ります）。このショートカットを無効化するには、settings.jsonではなく`~/.claude.json`（グローバル設定）で`permissionExplainerEnabled`を`false`にします。"
-    },
-    {
       "id": "security-062",
       "level": "expert",
       "question": "Cd権限ルールについての説明として正しいものはどれですか？",
@@ -850,7 +837,7 @@
     {
       "id": "security-066",
       "level": "intermediate",
-      "question": "Pro・Max・Teamプランの新規セッションにおける、組み込みの開始権限モード（built-in starting permission mode）の説明として正しいものはどれですか？",
+      "question": "対話ターミナルおよびVS Codeの新規セッションにおける、組み込みの開始権限モード（built-in starting permission mode）の説明として正しいものはどれですか？",
       "choices": [
         "auto modeがデフォルトの権限モードになるが、ユーザーが独自に設定したデフォルトモードや組織側の管理設定があればそれが優先される",
         "全プランで一律にbypassPermissionsモードがデフォルトとなり、確認プロンプトは原則発生しなくなる",
@@ -858,7 +845,7 @@
         "dontAskモードがデフォルトとなり、事前に許可ルールを設定していないツール呼び出しはすべて自動的に拒否されるようになる"
       ],
       "correctIndex": 0,
-      "explanation": "公式ドキュメント「Choose a permission mode」は「On Pro, Max, and Team plans, the built-in starting permission mode is auto mode.」と現在形で記載しています。ただし組み込み既定はあくまで優先順位の最下位で、セッションの権限モードは(1)`--permission-mode`フラグまたは`--dangerously-skip-permissions`、(2)settingsファイルの`permissions.defaultMode`、(3)組み込み既定、の順に最初に該当したものが使われます。したがって自分で`defaultMode`を設定していればそれが組み込み既定より優先されます。この組み込み`auto`既定にはバージョン要件があり、macOS・Linux・WSLはv2.1.228以降、ネイティブWindowsはv2.1.233以降が必要です。それ以前のバージョンでは組み込み既定はManualです。またいずれかのsettingsファイルが`disableAutoMode`を`\"disable\"`にしている場合、feature flag取得が無効または新規インストール・アップグレード直後の初回セッションの場合、`claude -p`やAgent SDKの場合、Bedrock・Google CloudのAgent Platform・Microsoft Foundry・Claude Platform on AWS・gatewayセッションの場合、Enterpriseプランまたは Console APIキーの場合は組み込み既定が`default`になります。"
+      "explanation": "公式ドキュメント「Choose a permission mode」によると、v2.1.283以降は全プラン・全プロバイダーの対話ターミナルとVS Codeセッションで、組み込みの開始権限モードがauto modeです（それ以前はPro・Max・Ultra・Teamプランのみ）。ただし組み込み既定はあくまで優先順位の最下位で、セッションの権限モードは(1)`--permission-mode`フラグまたは`--dangerously-skip-permissions`、(2)settingsファイルの`permissions.defaultMode`、(3)組み込み既定、の順に最初に該当したものが使われます。したがって自分で`defaultMode`を設定していればそれが組み込み既定より優先されます。この組み込み`auto`既定にはバージョン要件があり、macOS・Linux・WSLはv2.1.228以降、ネイティブWindowsはv2.1.233以降が必要です。また`claude -p`やAgent SDKでは開始モードは`default`（Manual）で、いずれかのsettingsファイルが`disableAutoMode`を`\"disable\"`にしている場合も`default`から始まります。"
     },
     {
       "id": "security-067",
@@ -956,13 +943,13 @@
       "level": "beginner",
       "question": "`ls` や `cat`、`git status` のような読み取り専用のBashコマンドについて、公式ドキュメントの説明として正しいものはどれですか？",
       "choices": [
-        "組み込みで読み取り専用と認識され、ask/deny指定がなければどのモードでも確認なしに実行される",
+        "組み込みで読み取り専用と認識され、作業ディレクトリ内のパスであればask/deny指定がない限り確認なしで実行される（ディレクトリ外や別リポジトリ上のgitなど、一部は確認される）",
         "初回だけ確認が必要で、2回目以降はそのリポジトリ内で自動的に許可される",
         "設定ファイルの `permissions.allow` に明示的に追加しないと実行できない",
         "`acceptEdits` モード以上でないと確認プロンプトなしには実行されない"
       ],
       "correctIndex": 0,
-      "explanation": "Claude Codeは `ls`・`cat`・`echo`・`pwd`・`grep`・`git status` などを組み込みの読み取り専用コマンド集合として認識しており、`ask`・`deny`ルールに一致しない限り、すべてのモードで確認プロンプトなしに実行します。ルールは deny → ask → allow の順に評価されるため、明示ルールがあればそちらが優先されます。この集合は設定変更できないため、逆にプロンプトを出させたい場合は `ask` や `deny` ルールを個別に追加します。したがって事前のallow登録も、モードの引き上げも不要です。"
+      "explanation": "Claude Codeは `ls`・`cat`・`echo`・`pwd`・`grep`・`git status` などを組み込みの読み取り専用コマンド集合として認識しており、作業ディレクトリ内のパスであれば、`ask`・`deny`ルールに一致しない限り確認プロンプトなしで実行します。ただし作業ディレクトリ外のパスや、別リポジトリに対するgit（v2.1.325以降）などは確認が出ることがあり、autoモードでは分類器のレビュー待ちになる場合もあります。ルールは deny → ask → allow の順に評価されるため、明示ルールがあればそちらが優先されます。この集合は設定変更できないため、逆にプロンプトを出させたい場合は `ask` や `deny` ルールを個別に追加します。したがって事前のallow登録も、モードの引き上げも不要です。"
     },
     {
       "id": "security-075",
@@ -1048,17 +1035,17 @@
       "question": "PermissionRequestフックとPreToolUseフックの違いとして、公式ドキュメントの説明に沿ったものはどれですか？",
       "choices": [
         "PermissionRequestは権限プロンプトの後に発火するため、ユーザーが下した承認判断を上書きすることはできない",
-        "PermissionRequestが返せる判断はallowとdenyの2値のみで、ユーザーへの確認を求める選択肢は用意されていない",
-        "PermissionRequestは終了コード2ではブロックできず、トップレベルのdecisionオブジェクト（allow/deny/ask）で判断を返す必要がある",
-        "PermissionRequestはすべてのツール呼び出しで発火し、PreToolUseは権限判断が必要なときにのみ発火する"
+        "PermissionRequestが返せる判断はallow・deny・askの3値で、askを返すとユーザーへの確認に委ねられる",
+        "PermissionRequestはすべてのツール呼び出しで発火し、PreToolUseは権限判断が必要なときにのみ発火する",
+        "PermissionRequestは終了コード2では判断として読まれず、`hookSpecificOutput.decision.behavior`にallowまたはdenyの2値で判断を返す"
       ],
-      "correctIndex": 2,
-      "explanation": "PreToolUseは毎回のツール呼び出しで発火し終了コード2でブロックできますが、PermissionRequestは権限判断が必要になった時点で発火し、終了コード2は尊重されず権限フローがそのまま進みます。ブロックするには他の多くのイベントが使うhookSpecificOutputではなく、トップレベルのdecisionオブジェクトに\"deny\"を返す必要があり、\"allow\"・\"ask\"を含む3値を指定できます（\"ask\"はユーザーへの確認に委ねます）。あわせてreasonを添えて判断理由を説明できます。発火順はPreToolUseが先で、その後にPermissionRequestが呼ばれ、フックが判断を返さなければ通常の権限プロンプトの流れになります。"
+      "correctIndex": 3,
+      "explanation": "PreToolUseは毎回のツール呼び出しで発火し、終了コード2でブロックできます。一方PermissionRequestは権限判断が必要になった時点で発火し、終了コード2は判断として読まれません。判断はJSON出力の`hookSpecificOutput.decision.behavior`に`\"allow\"`または`\"deny\"`の2値で返し、`updatedInput`・`message`・`interrupt`を添えることもできます。askの値はなく、ユーザーへの確認に委ねたい場合はフックが判断を返さず、通常の権限プロンプトの流れに進めます。なおPreToolUse側の`permissionDecision`はallow・deny・ask・deferの4値です。発火順はPreToolUseが先で、その後にPermissionRequestが呼ばれます。"
     },
     {
       "id": "security-082",
       "level": "expert",
-      "question": "server-managed settings（サーバー配信の管理設定）とendpoint-managed settings（MDM等で端末に配布する管理設定）が両方存在する場合の適用ルールとして、公式ドキュメントの説明はどれですか？",
+      "question": "既定の設定で、server-managed settings（サーバー配信の管理設定）とendpoint-managed settings（MDM等で端末に配布する管理設定）が両方存在する場合の適用ルールとして、公式ドキュメントの説明はどれですか？",
       "choices": [
         "両者のキーは常にキー単位でマージされ、衝突したキーはendpoint側の値が優先される",
         "両者は管理階層の中で同格に扱われ、後から取得された側が全体を置き換える",
@@ -1066,7 +1053,7 @@
         "server-managed settingsが1つでもキーを配信していればendpoint-managed settingsは無視され、両者はマージされない"
       ],
       "correctIndex": 3,
-      "explanation": "公式ドキュメントのSettings precedenceによると、両者は設定階層の最上位を占め、Claude Codeは非空の設定を配信した最初のソースを使います。server-managed settingsが先に確認されるため、そこが何かキーを配信していればendpoint-managed settingsは無視され、ソース同士はマージされません。例外は2種類あり、envブロックはキー単位でマージされ、forceRemoteSettingsRefreshなどのcross-source lock keysは管理者が制御するどのソースで設定されていても尊重されます。なおpolicyHelperが設定されている場合は、その出力が唯一の管理設定として他のすべての管理ソースに優先します。"
+      "explanation": "既定（first-wins）では、公式ドキュメントのSettings precedenceのとおり、両者は設定階層の最上位を占め、Claude Codeは非空の設定を配信した最初のソースを使います。server-managed settingsが先に確認されるため、そこが何かキーを配信していればendpoint-managed settingsは無視され、ソース同士はマージされません。例外は2種類あり、envブロックはキー単位でマージされ、forceRemoteSettingsRefreshなどのcross-source lock keysは管理者が制御するどのソースで設定されていても尊重されます。また、`managedSourcesBehavior`を`\"merge\"`にするとソースをマージする動作を選べます（v2.1.242以降のオプトイン）。なおpolicyHelperが設定されている場合は、その出力が唯一の管理設定として他のすべての管理ソースに優先します。"
     }
   ]
 }

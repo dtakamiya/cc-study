@@ -2,7 +2,7 @@
   "domain": "recent-features",
   "domainLabel": "直近の新機能",
   "updatePolicy": "replace",
-  "nextIdSeq": 87,
+  "nextIdSeq": 95,
   "questions": [
     {
       "id": "recent-001",
@@ -15,7 +15,7 @@
         "モデルは変わらず、ツール呼び出しだけが並列化される"
       ],
       "correctIndex": 2,
-      "explanation": "Fast ModeはClaude Opus向けの高速な構成であり、Opus 5.5・Opus 5・Opus 4.8で利用でき、v2.1.280以降の既定はOpus 5.5です。別のモデルを使っている状態で有効にすると、Claude Codeは自動的にOpusへ切り替えます。小型モデルへの降格ではなく、むしろ上位モデルへ移ったうえで高速化される点に注意してください。なお`/fast`で無効に戻してもOpusのままで、元のモデルには戻りません。"
+      "explanation": "Fast Modeは同じモデルを速度優先のAPI構成で動かす機能で、Anthropic APIではFable 5.2・Opus 5.5・Opus 5が対象です。v2.1.280以降の既定はOpus 5.5です。fast mode非対応のモデル（Sonnetなど）を使っている状態で有効にすると、Claude Codeは自動的にOpusへ切り替えます。小型モデルへの降格ではなく、むしろ上位モデルへ移ったうえで高速化される点に注意してください。なお`/fast`で無効に戻しても現在のモデル（Opus）のままで、元のモデルには戻りません。出典: code.claude.com/docs/en/fast-mode"
     },
     {
       "id": "recent-006",
@@ -46,15 +46,15 @@
     {
       "id": "recent-013",
       "level": "intermediate",
-      "question": "`/loop`とクラウドのRoutines（`/schedule`）を比較したとき、ローカルファイルへのアクセスと最小実行間隔について正しい説明はどれですか？",
+      "question": "`/loop`とクラウドのスケジュールタスク（旧Routines、`/schedule`）を比較したとき、ローカルファイルへのアクセスと最小実行間隔について正しい説明はどれですか？",
       "choices": [
-        "`/loop`はローカルファイルにアクセスできないが、クラウドのRoutinesはローカルファイルに直接アクセスできる",
+        "`/loop`はローカルファイルにアクセスできないが、クラウドのスケジュールタスクはローカルファイルに直接アクセスできる",
         "どちらもローカルファイルにアクセスでき、最小実行間隔も1分で同一である",
-        "クラウドのRoutinesの方が`/loop`より最小実行間隔が短く設定できる",
-        "`/loop`はローカルファイルにアクセスでき最小間隔は1分だが、クラウドのRoutinesはfresh cloneで動くためローカルファイルにアクセスできず最小間隔は1時間である"
+        "クラウドのスケジュールタスクの方が`/loop`より最小実行間隔が短く設定できる",
+        "`/loop`はローカルファイルにアクセスでき最小間隔は1分だが、クラウドのスケジュールタスクはfresh cloneで動くためローカルファイルにアクセスできず最小間隔は1時間である"
       ],
       "correctIndex": 3,
-      "explanation": "`/loop`はローカルマシン上のセッションで動くためローカルファイルにアクセスでき、最小実行間隔は1分です。クラウドのRoutinesは毎回リポジトリをfresh cloneして実行するためローカルファイルにはアクセスできず、最小実行間隔は1時間です。"
+      "explanation": "`/loop`はローカルマシン上のセッションで動くためローカルファイルにアクセスでき、最小実行間隔は1分です。クラウドのスケジュールタスク（旧称Routines）は毎回リポジトリをfresh cloneして実行するためローカルファイルにはアクセスできず、最小実行間隔は1時間です。"
     },
     {
       "id": "recent-014",
@@ -174,19 +174,6 @@
       "explanation": "`DirectoryAdded`は、セッションの途中で`/add-dir`コマンドまたはSDKの`register_repo_root`コントロールリクエストによって作業ディレクトリが追加されたときに発火します。マッチャーの値としてそれぞれ`slash_command`・`register_repo_root`が使われ、決定制御はサポートされていません。"
     },
     {
-      "id": "recent-032",
-      "level": "advanced",
-      "question": "Artifactを自分のセッションだけで無効化したい場合の設定方法として、公式ドキュメントが挙げていないものはどれですか？",
-      "choices": [
-        "設定ファイルで`\"enableArtifact\": false`を指定する",
-        "コマンドラインで`--no-artifact`フラグを付けて起動する",
-        "環境変数`CLAUDE_CODE_DISABLE_ARTIFACT=1`を設定する",
-        "`permissions.deny`に`Artifact`を追加する"
-      ],
-      "correctIndex": 1,
-      "explanation": "Artifactを無効化する方法として公式ドキュメントが挙げているのは、(1) `/config`の「Artifacts」行をオフにする、(2) 設定ファイルで`\"enableArtifact\": false`を指定する（旧来の`\"disableArtifact\": true`も無効化に働くが非推奨）、(3) 環境変数`CLAUDE_CODE_DISABLE_ARTIFACT=1`、(4) `permissions.deny`への`Artifact`追加、の4通りです。`--no-artifact`というCLIフラグは記載されていません。"
-    },
-    {
       "id": "recent-034",
       "level": "expert",
       "question": "`claude -p --output-format stream-json`によるヘッドレス実行で、サブエージェントのテキスト・thinkingブロックをストリームに含めたい場合に付与するフラグはどれですか？",
@@ -301,7 +288,7 @@
         "Fast Modeはサブスクリプションプランでは利用できず、Console APIのみで使える"
       ],
       "correctIndex": 1,
-      "explanation": "公式ドキュメントは「Fast mode usage draws directly from usage credits, even if you have remaining usage on your plan」と明記しています。Fast Modeのトークンはプランの利用枠にカウントされず、最初のトークンからFast Modeのレート（Opus 5 / Opus 4.8 で入力$10・出力$50 per MTok、Opus 5.5は入力$8・出力$40）で課金されます。そのためアカウントでusage creditsが有効になっている必要があります。"
+      "explanation": "公式ドキュメントは「Fast mode usage draws directly from usage credits, even if you have remaining usage on your plan」と明記しています。Fast Modeのトークンはプランの利用枠にカウントされず、最初のトークンからFast Modeのレート（入力/出力 per MTok: Fable 5.2は$16/$80、Opus 5.5は$8/$40、Opus 5は$10/$50）で課金されます。そのためアカウントでusage creditsが有効になっている必要があります。出典: code.claude.com/docs/en/fast-mode"
     },
     {
       "id": "recent-049",
@@ -330,19 +317,6 @@
       "explanation": "AWSリクエストはリクエスト内容全体にSigV4署名がかかるため、`AWS_ACCESS_KEY_ID` と `AWS_SECRET_ACCESS_KEY` は一緒にマスクします。プロキシはアクセスキーのsentinelでSigV4リクエストだと判別し、実際の値に差し替えてから再署名します。シークレットだけをマスクするとプレースホルダで署名されたままプロキシが検知できず、AWS側で失敗します。変数名が慣例と異なる場合は `credentials.awsPairs` で明示的にグループ化します（v2.1.224以降）。`credentials.sigv4` は再署名できない署名形式について、プロキシエラーの代わりに転送させる緩和設定です。"
     },
     {
-      "id": "recent-051",
-      "level": "expert",
-      "question": "v2.1.224で追加された `claude self-hosted-runner` のrunnerのライフサイクルについて、公式ドキュメントの記載に合致するものはどれですか？",
-      "choices": [
-        "1つのrunnerは複数ユーザーのセッションを同時に処理し、ユーザーごとに作業ディレクトリを分離する",
-        "runnerは起動時に組織全体のセッションキューを受け持ち、ユーザー単位のロックは行わない",
-        "runnerは最初に受け取ったセッションのユーザーアカウントにロックされ、以後はそのアカウントのセッションだけを実行する",
-        "runnerはセッションが終わるたびにディスク上の状態を削除してから次のユーザーのセッションを受け取る"
-      ],
-      "correctIndex": 2,
-      "explanation": "runnerは最初に取得したセッションで、そのセッションを開始したユーザーのアカウントにロックされます。以後は `--capacity` で指定した並列数までそのアカウントのセッションのみを実行するため、チェックアウトしたコードがユーザー間で混ざりません。`--drain-grace-sec` の既定値 `0` では稼働中のセッションが終わり次第runnerが終了し、オーケストレータが新しいディスクで再起動します。この設計により、runner側でユーザー間のディスク状態を消去する必要がなくなります。"
-    },
-    {
       "id": "recent-052",
       "level": "expert",
       "question": "1セッション中にClaudeが起動できるサブエージェントの「総数」の上限について、現行の公式ドキュメントの記載に合致するものはどれですか？",
@@ -353,7 +327,7 @@
         "総数・同時実行数・深さの3つがいずれも既定で無制限になっている"
       ],
       "correctIndex": 0,
-      "explanation": "v2.1.212で導入された「1セッションあたり200個」のspawn上限は、v2.1.224で撤廃されました。公式ドキュメントも「There's no limit on the total number of subagents Claude can spawn over a session」と明記しています。残っているのは同時実行数の上限（既定20、`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`）と入れ子の深さの上限（既定3層、`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`）の2つです。"
+      "explanation": "v2.1.212で導入された「1セッションあたり200個」のspawn上限は、v2.1.224で撤廃されました。公式ドキュメントも「There's no limit on the total number of subagents Claude can spawn over a session」と明記しています。残っているのは同時実行数の上限（既定で少なくとも20。`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`で変更でき、ultracode有効時は対象外）と入れ子の深さの上限（`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`）の2つです。出典: code.claude.com/docs/en/sub-agents"
     },
     {
       "id": "recent-053",
@@ -421,19 +395,6 @@
       "explanation": "Claude Codeはmanaged settings→`--settings`フラグ→ユーザー設定の順に読み、最初に見つかった値を適用します。プロジェクト設定・ローカル設定の値は、それら信頼されたソースが与える値より`accept` < `hold` < `refuse`のはしごの上で厳しい場合にのみ適用されます。信頼されたソースがどれも値を設定していない場合は、プロジェクトやローカルの`hold`・`refuse`が権限モード由来の既定を置き換えます。つまりチェックイン済みの設定ファイルからは受信を厳しくすることはできても緩めることはできません。"
     },
     {
-      "id": "recent-058",
-      "level": "advanced",
-      "question": "`claude self-hosted-runner` の `--drain-grace-sec` を既定値の `0` から正の値に変更すると、何と引き換えに何が得られますか？",
-      "choices": [
-        "runnerの起動が速くなる代わりに、セッションの実行順序が保証されなくなる",
-        "アカウントごとのロックが解除されて任意のユーザーのセッションを受けられる代わりに、チェックアウトしたコードが混ざる",
-        "稼働中のセッションが終わってもロック中アカウントのキューをその秒数だけポーリングし続ける代わりに、セッションごとのコンテナ分離が失われる",
-        "SIGTERM受信時にターンの完了を待てるようになる代わりに、runnerの終了が最大7日遅れる"
-      ],
-      "correctIndex": 2,
-      "explanation": "既定の `0` では、稼働中のセッションが終わり次第runnerが追加のポーリングをせず終了するため、Kubernetesなどのオーケストレータが新しいディスクでrunnerを再起動でき、どのアカウントでも受けられる状態に戻せます。正の値にするとロックされたアカウントのキューをその秒数だけポーリングし続けますが、公式ドキュメントはこれをハードニング節で説明されるセッションごとのコンテナ分離を犠牲にするものだと明記しています。なおSIGTERM時にターンの完了を待つのは別フラグの `--drain-wait-sec` です。"
-    },
-    {
       "id": "recent-059",
       "level": "advanced",
       "question": "自作のchannelで、ツール承認プロンプトをリモートに転送するpermission relayを実装します。公式ドキュメントが「この機能を宣言してよいのはどういうchannelか」として示している条件はどれですか？",
@@ -445,19 +406,6 @@
       ],
       "correctIndex": 0,
       "explanation": "permission relayは `claude/channel/permission` capabilityを宣言することで有効になりますが、公式ドキュメントは「Only declare the capability if your channel authenticates the sender」と明記しています。channel越しに返信できる者は誰でもセッションのツール実行を承認・拒否できるためです。実際の挙動としてローカルのターミナルダイアログはリレー中も開いたままで、ターミナルとリモートのどちらか先に届いた回答が適用され、もう一方は破棄されます。"
-    },
-    {
-      "id": "recent-060",
-      "level": "expert",
-      "question": "channelのpermission relayで使われる `request_id` について、公式ドキュメントの記載に合致するものはどれですか？",
-      "choices": [
-        "ローカルのターミナルダイアログに表示されるので、そこから読み取って手動で入力できる",
-        "UUID形式で、channelサーバー側が生成してClaude Codeに通知する",
-        "セッションIDと同一の値が使われるため、同じセッション内では常に同じIDになる",
-        "`l`を除いた小文字のa〜zから5文字で生成され、Claude Codeは自分が発行したIDを伴う判定しか受け付けない"
-      ],
-      "correctIndex": 3,
-      "explanation": "`request_id` は `a`〜`z` から `l` を除いた小文字5文字です。スマートフォンで入力したときに `1` や `I` と読み違えられないようにするための設計です。生成するのはClaude Code側で、`notifications/claude/channel/permission_request` の params に載せて送られます。Claude Codeは自分が発行したIDを伴う判定しか受け付けず、ローカルのターミナルダイアログにはこのIDが表示されないため、サーバーの送信ハンドラだけがIDを知る経路になります。"
     },
     {
       "id": "recent-061",
@@ -512,32 +460,6 @@
       "explanation": "/configに「Messages from your other sessions」という行が追加され、選んだ値がユーザー設定に書き込まれます。managed settingsや--settingsフラグがこのキーを設定しているときは、ユーザー設定の値が効かないため行自体が表示されません。なおClaude Codeはこのキーについて /config crossSessionInbound=value というショートハンド記法を受け付けません。"
     },
     {
-      "id": "recent-065",
-      "level": "intermediate",
-      "question": "プラグインマーケットプレイスの command ソースについて、公式ドキュメントの記載に合致するものはどれですか？",
-      "choices": [
-        "インストール時に一度だけコマンドを実行し、以後は再実行されないためツールの出力が変わったら再インストールが必要になる",
-        "インストール時にコマンドを実行し、以後はセッションごとに1回バックグラウンドで再実行するため、再インストールなしにツールの出力変化を取り込める",
-        "コマンドはClaude Codeを起動したディレクトリで実行され、そのディレクトリのパスを標準出力に印字する",
-        "コマンドの出力はプラグインのJSON定義そのものであり、ディレクトリパスではない"
-      ],
-      "correctIndex": 1,
-      "explanation": "commandソースは、ローカルにインストールされたツールがプラグインディレクトリを生成する場合に使います。Claude Codeはインストール時にコマンドを実行し、さらにセッションごとに1回バックグラウンドで再実行するため、利用者は再インストールせずにツールの変化した出力を取り込めます。コマンドはプラットフォームのシェルで利用者のホームディレクトリから実行され、標準出力にプラグインディレクトリの絶対パスを1行だけ印字して終了コード0で終わる必要があります。印字されたパスがClaude Codeの起動ディレクトリやその親だった場合、インストールは失敗します。"
-    },
-    {
-      "id": "recent-066",
-      "level": "intermediate",
-      "question": "command ソースのプラグインで \"mode\": \"link\" を指定した場合の挙動として、公式ドキュメントの記載に合致するものはどれですか？",
-      "choices": [
-        "印字されたディレクトリをプラグインキャッシュにコピーし、内容のハッシュからバージョンを導出する",
-        "印字されたディレクトリをそのまま使うためコピーもハッシュ計算もせず、サイズ制限も適用されない",
-        "Windows専用のモードで、macOS/Linuxでは copy にフォールバックする",
-        "Node.jsパッケージの依存インストールが自動的に実行される"
-      ],
-      "correctIndex": 1,
-      "explanation": "既定の \"mode\": \"copy\" はディレクトリをバージョン付きキャッシュにコピーし、内容のハッシュからプラグインバージョンを導出します（256MiB・20,000エントリの上限あり）。\"mode\": \"link\" はレンダリング済みSDKエクスポートのような大きなディレクトリ向けで、キャッシュ側に各トップレベルエントリへのリンクを張って現物を使うため、コピーもハッシュ計算も行われずサイズ制限も適用されません。バージョンは実パスとトップレベルエントリから導出されるので、内容の更新を伝えるには別のパスを印字します。link modeはNode.jsパッケージの依存インストールをスキップするためnode_modulesを含んだディレクトリを印字する必要があり、Windowsではサポートされません。"
-    },
-    {
       "id": "recent-067",
       "level": "intermediate",
       "question": "/code-review にエフォートレベルを指定せずに実行したとき、現行バージョンではどのレベルが使われますか？",
@@ -561,20 +483,7 @@
         "同名のセッション全員に同じメッセージがブロードキャストされる"
       ],
       "correctIndex": 1,
-      "explanation": "名前に応答する稼働中セッションが1つだけなら、Claude Codeは名前だけでメッセージを配送します。複数のセッションが同じ名前を共有している場合、またはセッションが動きうる全ての場所を確認しきれなかった場合は、Claudeが一覧の各行に短い識別子を付け、その識別子を含めて宛先を指定します。なおセッションのリネーム・起動・再開の時点で同一マシン上の他の稼働セッションが既にその名前を使っていれば、Claude Codeは既存側に名前を残して自分のセッションを name-word-word 形式の変種にリネームします。"
-    },
-    {
-      "id": "recent-069",
-      "level": "advanced",
-      "question": "フックやBashコマンドから自セッションのinboxソケットへメッセージを投稿する場合、CLAUDE_CODE_MESSAGING_TOKEN はどのような場面で必要になりますか？",
-      "choices": [
-        "macOSで投稿プロセスが既に終了している場合や、Claude CodeがPID 1で動くコンテナ内など、プロセスによる証跡が得られない場合",
-        "Linux上で子プロセスから投稿するすべての場合。Linuxではプロセスによる検証手段が存在しないため",
-        "crossSessionInbound が accept に設定されているすべての場合",
-        "同一マシン上の他セッションへ送信するすべての場合。自セッションへの投稿では不要"
-      ],
-      "correctIndex": 0,
-      "explanation": "crossSessionInboundの値が適用されないとき、Claude Codeは自セッションの子プロセス（フックやBashコマンド）から来たと検証できたメッセージを配送します。Linux（WSL 2内を含む）では、既に終了した子プロセスについてもプロセス証跡で検証できます。macOSでは投稿プロセスが稼働中の間しか検証できず、Claude CodeがPID 1で動くコンテナではプロセス証跡が一切得られません。その証跡が欠ける場面では、接続の1行目にauthタイプのJSONとしてCLAUDE_CODE_MESSAGING_TOKENを送った子プロセスを検証します。どちらの方法でも検証できない場合は権限クラスを主張しないメッセージとして扱われ、権限プロンプトをバイパスするセッションでは承認待ちで保留されます。"
+      "explanation": "名前に応答する稼働中セッションが1つだけなら、Claude Codeは名前だけでメッセージを配送します。複数のセッションが同じ名前を共有している場合、またはセッションが動きうる全ての場所を確認しきれなかった場合は、Claudeが一覧の各行に短い識別子を付け、その識別子を含めて宛先を指定します。"
     },
     {
       "id": "recent-070",
@@ -588,19 +497,6 @@
       ],
       "correctIndex": 0,
       "explanation": "設定ファイルにskillOverridesエントリで \"code-review\": \"user-invocable-only\" を書くと、Claudeやscheduled taskが自分から起動することはなくなり、自分で /code-review と入力したときだけ動きます。Claude Code v2.1.246以降、平易な言葉でレビューを頼めばClaudeはこのスキルを自分で起動でき、/code-reviewをプロンプトに持つscheduled taskもレビューを実行します（v2.1.246より前は、Anthropicから取得するフィーチャーフラグが有効なセッションでのみClaudeが自発起動しました）。user-invocable-only はこの自動起動だけを止め、手動起動は残します。"
-    },
-    {
-      "id": "recent-071",
-      "level": "expert",
-      "question": "sandbox.ripgrep の設定について、現行の仕様として正しいものはどれですか？",
-      "choices": [
-        "ユーザー設定・managed settings・--settings からのみ読まれ、プロジェクト設定からは上書きできない",
-        "プロジェクト設定が最優先され、リポジトリごとに挙動を固定できるようになった",
-        "設定キー自体が廃止され、sandbox.filesystem.disabled に統合された",
-        "環境変数からのみ指定でき、いずれの設定ファイルからも読まれなくなった"
-      ],
-      "correctIndex": 0,
-      "explanation": "sandbox.ripgrepは、ユーザー設定・managed settings・--settingsフラグからのみ尊重されるよう変更され、プロジェクト設定からは上書きできなくなりました。リポジトリにチェックインされた設定ファイルがサンドボックスの挙動を緩められないようにする、sandbox.network.strictAllowlistやcredential-maskingの各設定と同じ考え方の変更です。"
     },
     {
       "id": "recent-072",
@@ -620,13 +516,13 @@
       "level": "beginner",
       "question": "Claude Code v2.1.248で追加された `claude --restricted` フラグの効果として正しいものはどれですか？",
       "choices": [
-        "コマンドやコードを実行する組み込みツールと`WebFetch`を、明示的に許可しない限り取り除いた状態でセッションを起動する",
+        "コマンドやコードを実行する組み込みツールと`WebFetch`を、`--tools`で個別に名指ししない限り取り除いた状態でセッションを起動する",
         "すべてのファイル書き込みを読み取り専用に切り替える",
         "セッションを1ターンで強制的に終了させる",
         "MCPサーバーへの接続をすべて禁止する"
       ],
       "correctIndex": 0,
-      "explanation": "v2.1.248で追加された`--restricted`は、コマンドやコードを実行する組み込みツール（Bashなど）と`WebFetch`を、`--allowedTools`などで明示的に名指ししない限り取り除いた状態でセッションを起動します。`--restricted`を付けたセッションでは`bypassPermissions`も拒否されます。出典: Claude Code CHANGELOG v2.1.248 / code.claude.com/docs/en/cli-reference"
+      "explanation": "v2.1.248で追加された`--restricted`は、評価ハーネス向けの制限モードで、コマンドやコードを実行する組み込みツール（Bashなど）と`WebFetch`を取り除いた状態でセッションを起動します。取り除かれたツールを残したい場合は、`--tools`で個別に名指しします。組み込みのファイルツールは作業ディレクトリ等に限定され、読み込まれる設定は管理設定と`--settings`のみで、`bypassPermissions`や新規クラウドセッションの作成は拒否されます。出典: Claude Code CHANGELOG v2.1.248 / code.claude.com/docs/en/cli-reference"
     },
     {
       "id": "recent-074",
@@ -696,15 +592,15 @@
     {
       "id": "recent-079",
       "level": "beginner",
-      "question": "現行のAnthropic API向けOpus 5.5・Sonnet 5.5・Fable 5.1を、完全なモデルIDで指定する場合の組み合わせはどれですか？",
+      "question": "現行のAnthropic API向けOpus 5.5・Sonnet 5.5・Fable 5.2を、完全なモデルIDで指定する場合の組み合わせはどれですか？",
       "choices": [
-        "`claude-opus-5.5` / `claude-sonnet-5.5` / `claude-fable-5.1`",
+        "`claude-opus-5.5` / `claude-sonnet-5.5` / `claude-fable-5.2`",
         "`claude-opus-5-0` / `claude-sonnet-5-0` / `claude-fable-5-0`",
-        "`claude-opus-5-5` / `claude-sonnet-5-5` / `claude-fable-5-1`",
-        "`claude-5-5-opus` / `claude-5-5-sonnet` / `claude-5-1-fable`"
+        "`claude-opus-5-5` / `claude-sonnet-5-5` / `claude-fable-5-2`",
+        "`claude-5-5-opus` / `claude-5-5-sonnet` / `claude-5-2-fable`"
       ],
       "correctIndex": 2,
-      "explanation": "完全なモデルIDは `claude-opus-5-5`・`claude-sonnet-5-5`・`claude-fable-5-1` で、バージョンのドットはハイフンで表記します。Anthropic API では `opus` エイリアスと default が Opus 5.5 に、`sonnet` が Sonnet 5.5 に、`fable` が Fable 5.1 に対応します。Opus 5.5 と Sonnet 5.5 は v2.1.280 / v2.1.284 の changelog で追加されました。"
+      "explanation": "完全なモデルIDは `claude-opus-5-5`・`claude-sonnet-5-5`・`claude-fable-5-2` で、バージョンのドットはハイフンで表記します。Anthropic API では `opus` エイリアスと default が Opus 5.5 に、`sonnet` が Sonnet 5.5 に、`fable` が Fable 5.2 に対応します。Opus 5.5 と Sonnet 5.5 は v2.1.280 / v2.1.284 の changelog で追加されました。出典: code.claude.com/docs/en/model-config"
     },
     {
       "id": "recent-080",
@@ -796,6 +692,110 @@
       ],
       "correctIndex": 1,
       "explanation": "読む対象は `CLAUDE.md`・`CLAUDE.local.md`・`AGENTS.md`、`.claude/` と `~/.claude/` 配下の rules・skills・commands・subagents・output styles です。古いモデル向けの指示、存在しないファイル／コマンドへの参照、矛盾を検出して、指摘と修正案を報告します。ファイルは、適用を頼むまで変更されません。同梱 `/claude-api` スキル経由で動くため、`skillOverrides` や `disableBundledSkills` でそのスキルを無効にすると使えません。v2.1.283 以降で使え、`/checkup prompt-audit` の別名もあります。"
+    },
+    {
+      "id": "recent-087",
+      "level": "advanced",
+      "question": "macOS・Linux・WSL2でBashサンドボックスを使うとき、サンドボックス内のコマンドから既定で読めなくなる認証情報の扱いについて、公式ドキュメントの記載に合致するものはどれですか？",
+      "choices": [
+        "`~/.npmrc`や`~/.kube/config`を含め、ホーム直下の認証情報ファイルはすべて既定で隠され、個別に許可しない限り読めない",
+        "`~/.aws`や`~/.ssh`は隠され、ClaudeのReadツールからの読み取りも同じ設定で自動的にブロックされる",
+        "`~/.aws`や`~/.gnupg`などが隠されるが、これはサンドボックス内のコマンドだけが対象で、ReadツールをブロックするにはReadのdenyルールが別に必要になる",
+        "既定では何も隠されず、`sandbox.credentials.preset`を指定したときだけ認証情報の場所が隠される"
+      ],
+      "correctIndex": 2,
+      "explanation": "v2.1.341以降、macOS・Linux・WSL2のサンドボックスは`~/.ssh`（`known_hosts`・`allowed_signers`・`*.pub`を除く）、`~/.aws`、`~/.config/gcloud`、`~/.azure`、`~/.gnupg`などの認証情報を、サンドボックス内のコマンドから既定で隠します。この一覧が対象とするのはサンドボックス内のコマンドだけで、ClaudeのReadツールやサンドボックス外での再試行からは読めてしまうため、Readを止めるには`Read(~/.aws/**)`のようなdenyルールを追加します。一部の場所を読めるように戻すには`sandbox.filesystem.allowRead`に正確なパスを追加し、一覧全体を無効にするには`sandbox.credentials.preset`を`\"none\"`にします。npm・GitHub CLI・HTTPS経由のGit・Docker・Kubernetesの認証情報や環境変数、macOSのキーチェーンは対象外です。出典: code.claude.com/docs/en/sandbox-reference（Credentials hidden by default）"
+    },
+    {
+      "id": "recent-088",
+      "level": "intermediate",
+      "question": "`/loop`などで作成したセッションスコープの繰り返しタスクについて、v2.1.330以降で作成から一定期間が過ぎたときの扱いとして、公式ドキュメントに合致するものはどれですか？",
+      "choices": [
+        "作成から7日後に最終実行を1回行い、その後自動的に削除される",
+        "期限は設けられておらず、自分でキャンセルするまで実行され続ける",
+        "実行のたびに期限が延長されるため、セッションを開いている限り削除されない",
+        "作成から30日後に最終実行を1回行い、その後自動的に削除される"
+      ],
+      "correctIndex": 3,
+      "explanation": "繰り返しタスクは作成から30日で期限切れとなり、最後にもう一度だけ実行されてから自動的に削除されます。置き忘れたループが動き続ける期間に上限を設ける仕組みです。v2.1.330より前は上限が7日で、その版で`CronCreate`により作成したタスクは7日のままです。これより長く続けたい場合は、期限前にキャンセルして作り直すか、クラウドまたはDesktopのスケジュールタスクを使います。出典: code.claude.com/docs/en/scheduled-tasks（Recurring task expiry）"
+    },
+    {
+      "id": "recent-089",
+      "level": "advanced",
+      "question": "MCPサーバーのイベント購読（公開ベータ）を使う場合の手順と条件について、公式ドキュメントの記載に合致するものはどれですか？",
+      "choices": [
+        "`bypassPermissions`モードで起動すれば、確認なしにあらゆるサーバーのイベントを購読できる",
+        "claude.aiのコネクタとして追加したMCPサーバーが主な対象で、`claude mcp add`や`.mcp.json`で追加したサーバーは購読できない",
+        "環境変数`CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`を付けて起動し、購読を止めるときはClaudeに依頼するか`/tasks`で選んで`x`を押す",
+        "設定ファイルで機能を有効にすれば、LLMゲートウェイ経由のセッションやClaude Codeを`-p`で動かす非対話実行でも利用できる"
+      ],
+      "correctIndex": 2,
+      "explanation": "MCPイベントはサーバーが提供するイベント（ビルド完了など）をClaudeが購読し、到着したら作業を始める公開ベータの機能です。`CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`を付けてClaude Codeを起動して有効にします。要件はPro・Max・Ultraプランのclaude.aiサインイン、Code Modeを無効にしたローカルの対話ターミナルセッション、LLMゲートウェイを使わないこと、auto modeに対応するモデル、プロトコルリビジョン2026-07-28のHTTPまたはstdioサーバー（claude.aiコネクタは未対応）などです。`bypassPermissions`や`dontAsk`などの権限モードでは購読できません。購読を止めるにはClaudeに依頼するか、`/tasks`で購読を選んで`x`を押します。イベントには第三者が書いたテキスト（プロンプトインジェクション）が含まれうるため、信頼できるサーバーのイベントだけを購読してください。出典: code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "recent-090",
+      "level": "intermediate",
+      "question": "メインの会話でMCPツールの呼び出しが長引いたとき、Claude Codeの既定の扱いとして公式ドキュメントに合致するものはどれですか？",
+      "choices": [
+        "呼び出しが完了するまでClaudeの作業は止まり、途中でバックグラウンドに移ることはない",
+        "10秒を超えた時点で呼び出しが自動的に中断され、再試行を促すエラーがClaudeに返る",
+        "サブエージェントからの呼び出しを含め、すべての呼び出しが同じ閾値でバックグラウンドタスクに移る",
+        "2分を超えるとバックグラウンドタスクに移りClaudeは作業を続け、閾値は`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`で変更でき`0`で無効になる"
+      ],
+      "correctIndex": 3,
+      "explanation": "メインの会話でのMCPツール呼び出しが2分を超えると、バックグラウンドタスクに移ります。Claudeは作業を続け、呼び出しが終わると結果を受け取ります。閾値はミリ秒単位の`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`で変更でき、`0`にすると無効になります。サブエージェントからの呼び出し（クラウドのMCPタスクを除く）、IDEサーバーの呼び出し、非対話モードの呼び出し（`CLAUDE_AUTO_BACKGROUND_TASKS=1`を除く）、elicitationダイアログが開いている呼び出しは移行の対象外です。タスクは`/tasks`で確認・停止でき、停止するとClaudeは結果を受け取れず、サーバー側の処理は続く可能性があります。出典: code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "recent-091",
+      "level": "advanced",
+      "question": "`PreToolUse`のcommandフックで指定したスクリプトのパスが誤っていて起動に失敗した場合の扱いについて、公式ドキュメントに合致するものはどれですか？",
+      "choices": [
+        "既定でツール呼び出しはブロックされる。実行を許したい場合は`\"onFailure\": \"allow\"`を指定する",
+        "既定ではブロックされずツール呼び出しは実行される。ブロックしたい場合はフックに`\"onFailure\": \"block\"`を指定する",
+        "既定ではツール呼び出しは実行される。ブロックするには`permissions.deny`にそのフックのコマンドを追加する",
+        "既定ではユーザーへの確認が表示され、承認するまで実行されない。`\"onFailure\": \"ask\"`で明示できる"
+      ],
+      "correctIndex": 1,
+      "explanation": "ほとんどのイベントでは、フックが失敗またはタイムアウトしても、Claude Codeはアクションをそのまま実行します。そのため、パスが誤っているポリシー用フックやクラッシュするスクリプトは、すべてを素通りさせてしまいます。`command`・`http`・`mcp_tool`フックに`\"onFailure\": \"block\"`を指定すると、失敗時にそのイベントで終了コード2を返した場合と同じ扱い（`PreToolUse`ならツール呼び出しのブロック）になります。`PermissionRequest`では要求が拒否されます。要件はv2.1.295以降で、`mcp_tool`フックではv2.1.328以降です。`Stop`・`SubagentStop`・`TaskCompleted`・`TeammateIdle`と、`async`/`asyncRewake`のバックグラウンドコマンドフックでは効果がありません。出典: code.claude.com/docs/en/hooks（Block the action when a hook fails）"
+    },
+    {
+      "id": "recent-092",
+      "level": "intermediate",
+      "question": "FableモデルまたはClaude Opus 5.5以降で、`max`未満のエフォートレベルで`/code-review`を実行したときの既定の報告内容について、公式ドキュメントに合致するものはどれですか？",
+      "choices": [
+        "既存のバグ（pre-existing）や軽微な指摘（nit）を含め、検出したものはすべて既定で表示される",
+        "`REVIEW.md`は`/code-review`では参照されず、GitHub上の自動Code Reviewサービスだけが読み込む",
+        "既存のバグとnitは既定で非表示になり、`--include-nits`・`--include-pre-existing`で表示できる。セキュリティ上の問題や`REVIEW.md`違反は非表示にならない",
+        "重大度がImportantの指摘だけが報告され、フラグを付けても他の重大度の指摘は表示できない"
+      ],
+      "correctIndex": 2,
+      "explanation": "FableモデルおよびClaude Opus 5.5以降では、`max`未満のエフォートで`/code-review`は既存のバグ（pre-existing）と軽微な指摘（nit）を既定で非表示にします。表示するには`/code-review --include-nits --include-pre-existing`のように実行します（v2.1.339以降）。nitやpre-existingでも、セキュリティ上の問題や`REVIEW.md`違反としてマークされたものは表示されます。また`/code-review`はorigin既定ブランチのルート`REVIEW.md`（v2.1.333以降）に従い、コミット範囲を指定するか対象を省略した場合は、変更のあるサブディレクトリの`REVIEW.md`にも従います（v2.1.334以降）。指摘の件数は`--max-findings`で調整できます。出典: code.claude.com/docs/en/code-review-local"
+    },
+    {
+      "id": "recent-093",
+      "level": "advanced",
+      "question": "誰も権限プロンプトに答えられない無人のセッションを止めずに進めたいとき、`permissions.denyInsteadOfPrompting`について公式ドキュメントに合致するものはどれですか？",
+      "choices": [
+        "権限プロンプトが必要な呼び出しを自動的に承認して実行し、ターンを継続する",
+        "プロジェクトの`.claude/settings.json`にコミットしておけば、リポジトリを使う全員のセッションに適用される",
+        "`dontAsk`モードの別名で、設定すると権限モードが`dontAsk`に切り替わる",
+        "`true`にするとプロンプトで待つことになる呼び出しが拒否されてターンが継続し、ユーザー設定・managed settings・`--settings`から指定できる"
+      ],
+      "correctIndex": 3,
+      "explanation": "`permissions.denyInsteadOfPrompting`を`true`にすると、権限プロンプトで待つことになる呼び出しをClaude Codeが拒否し、ターンは継続します（v2.1.319以降）。allowルール・権限モード・autoモードの分類器が承認した呼び出しは実行されます。スコープはユーザー設定またはmanaged settingsと`--settings`で、リポジトリの設定からは指定できません。`false`は未設定と同じで、他の対象から`true`が設定されていれば拒否は続きます。また`true`は、ユーザー設定の`~/.claude/settings.json`または`--settings`のものであれば、managed settingsが`false`でも尊重されます。`dontAsk`は独立した権限モードで、このキーは現在の権限モードに重ねて働きます。1回の非対話実行だけなら`-p`に`--permission-prompts none`を渡します。出典: code.claude.com/docs/en/settings-reference（permissions.denyInsteadOfPrompting）、code.claude.com/docs/en/settings"
+    },
+    {
+      "id": "recent-094",
+      "level": "beginner",
+      "question": "Gitリポジトリのアドレスを指定して`/plugin install owner/repo`のようにプラグインを導入する場合の動作について、公式ドキュメントに合致するものはどれですか？",
+      "choices": [
+        "導入前に必ずスコープの選択と内容確認の画面が表示され、承認するまで何もインストールされない",
+        "プロジェクトスコープで導入され、`.claude/settings.json`に有効化の設定が書き込まれる",
+        "確認画面なしでユーザースコープに導入され`/reload-plugins`まで実行されるため、事前にソースを読んで確認しておくべきである",
+        "GitHubの`owner/repo`形式専用で、`https://`のクローンURLや`git@`のアドレスは受け付けない"
+      ],
+      "correctIndex": 2,
+      "explanation": "`/plugin install`にGitHubの`owner/repo`、ユーザー名を含まない`https://`のクローンURL、または`git@`アドレスを渡すと、Claude Codeは確認画面なしでプラグインをユーザースコープに導入し、`/reload-plugins`を実行します（v2.1.337以降）。確認なしで導入されるため、先にリポジトリをクローンしてプラグインのソースを読んで確認するよう公式ドキュメントは注意しています。リポジトリに複数のプラグインがある場合はプラグイン名の一覧が表示され、`/plugin install <plugin>@<marketplace>`で1つを導入します。出典: code.claude.com/docs/en/discover-plugins（Install from a git address）"
     }
   ]
 }
