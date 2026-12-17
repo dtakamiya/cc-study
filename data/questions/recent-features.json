@@ -152,7 +152,7 @@
       "level": "advanced",
       "question": "`sandbox.network.strictAllowlist`を`true`に設定すると、サンドボックス化されたコマンドが許可リスト外のホストにアクセスしようとした際の挙動はどう変わりますか？",
       "choices": [
-        "許可を求める確認ダイアログの代わりに、即座にアクセスを拒否するようになる",
+        "許可を求める代わりに、即座にアクセスを拒否するようになる",
         "常に確認ダイアログを表示していたのが、常に自動許可されるようになる",
         "アクセス試行のログだけが記録され、動作自体は変わらない",
         "許可リストという概念自体が撤廃され、すべてのホストへのアクセスが許可される"
@@ -301,7 +301,7 @@
         "`onExtractNoMatch`"
       ],
       "correctIndex": 2,
-      "explanation": "`decode: \"jwt\"` は既定ではJWT全体を「構造的に妥当な偽トークン」に置き換えます。`maskClaims` を追加すると、列挙したトップレベルのペイロードclaimだけが個別にマスクされ、他のclaimは読める状態が保たれます。なお `decode` は `extract` と組み合わせられません（ファイルマスキングでは併用可）。これらの設定には `network.tlsTerminate` が必要で、user設定・managed設定・`--settings` からのみ有効です。"
+      "explanation": "`decode: \"jwt\"` は既定ではJWT全体を「構造的に妥当な偽トークン」に置き換えます。`maskClaims` を追加すると、列挙したトップレベルのペイロードclaimだけが個別にマスクされ、他のclaimは読める状態が保たれます。なお `decode` は `extract` と組み合わせられません（ファイルマスキングでは併用可）。マスキング（`mask`）はサンドボックスのプロキシ経由でのみ働くため、`network.tlsTerminate`（平文HTTPのテストネットワークでは `allowPlaintextInject`）の設定が必要で、user設定・managed設定・`--settings` からのみ有効です。"
     },
     {
       "id": "recent-050",

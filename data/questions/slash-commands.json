@@ -117,7 +117,7 @@
         "/context"
       ],
       "correctIndex": 0,
-      "explanation": "`/usage`はセッションのコスト、プランの利用制限、アクティビティ統計を表示します。Pro・Max・Team・Enterpriseプランでは、スキル・サブエージェント・プラグイン・MCPサーバー別の内訳も含まれます。`/cost`と`/stats`はいずれもそのエイリアスです。"
+      "explanation": "`/usage`はセッションのコスト、プランの利用制限、アクティビティ統計を表示します。Pro・Max・Ultra・Team・Enterpriseプランでは、スキル・サブエージェント・プラグイン・MCPサーバー別の内訳も含まれます。`/cost`と`/stats`はいずれもそのエイリアスです（`/stats`はStatsタブで開きます）。"
     },
     {
       "id": "slash-010",
@@ -273,7 +273,7 @@
         "Enterpriseプランでのみ利用できるコマンドである"
       ],
       "correctIndex": 1,
-      "explanation": "`/cost`は`/usage`のエイリアスです。どちらを実行しても現在のセッションの使用量とコストが同じ形式で表示されます。"
+      "explanation": "`/cost`は`/usage`のエイリアスです。どちらを実行しても現在のセッションの使用量とコストが同じ形式で表示されます。`/stats`も`/usage`のエイリアスで、Statsタブで開きます。"
     },
     {
       "id": "slash-022",
@@ -390,7 +390,7 @@
         "`/context`はEnterpriseプラン限定、`/usage`は全プラン共通の機能である"
       ],
       "correctIndex": 1,
-      "explanation": "`/context [all]`は現在のコンテキストウィンドウの使用状況を色分けされたグリッドとして可視化し、最適化提案を示すコマンドです。一方`/usage`（エイリアス`/cost`）はセッションのコスト、プランの利用制限、アクティビティ統計を表示します。前者はトークンの使い方、後者はお金や利用枠の消費を確認する用途で使い分けます。"
+      "explanation": "`/context [all]`は現在のコンテキストウィンドウの使用状況を色分けされたグリッドとして可視化し、最適化提案を示すコマンドです。一方`/usage`（エイリアス`/cost`・`/stats`）はセッションのコスト、プランの利用制限、アクティビティ統計を表示します。前者はトークンの使い方、後者はお金や利用枠の消費を確認する用途で使い分けます。"
     },
     {
       "id": "slash-031",
@@ -514,13 +514,13 @@
       "level": "advanced",
       "question": "`/tasks`コマンドが一覧表示する対象として正しいものはどれですか？",
       "choices": [
-        "現在のセッションのバックグラウンド作業（実行中のシェルやサブエージェント。完了したサブエージェントも含む）",
+        "現在のセッションのバックグラウンド作業（実行中のシェルやサブエージェント、完了したサブエージェントのほか、このセッションの定期タスク・`/loop`のウェイクアップ・goal・forkなど）",
         "`.claude/agents/`に定義されているサブエージェント設定ファイルの一覧",
         "これまでに実行したすべてのスラッシュコマンドの履歴",
         "MCPサーバーが公開しているツールのうち、まだ一度も呼び出されていないものの一覧"
       ],
       "correctIndex": 0,
-      "explanation": "`/tasks`は現在のセッションのバックグラウンド作業（実行中のシェルやサブエージェント）を表示・管理するコマンドで、完了したサブエージェントも含まれます。エイリアスは`/bashes`です。`/status`や`/usage`と同様に、Claudeの応答完了を待たずに即座に実行されるコマンドの1つです。なおバックグラウンドセッション自体の一覧は`claude agents`で確認します。"
+      "explanation": "`/tasks`は現在のセッションのバックグラウンド作業を表示・管理するコマンドで、完了したサブエージェントも含まれます（v2.1.319以降は「Earlier in this session」行から再び開けます）。v2.1.329以降は、このセッションの定期タスク・`/loop`のウェイクアップ・goal・この会話のforkも一覧に載り、`x`で（確認のうえ）停止できます。Claude Code自身が走らせる作業は「System tasks」行にまとまります（v2.1.285以降）。エイリアスは`/bashes`です。`/status`や`/usage`と同様に、Claudeの応答完了を待たずに即座に実行されるコマンドの1つです。なおバックグラウンドセッション自体の一覧は`claude agents`で確認します。"
     },
     {
       "id": "slash-041",
@@ -533,7 +533,7 @@
         "構文は`/effort [level|auto|status|ultracode [on|off]]`で、`ultracode`はeffortレベルではなく`/effort ultracode on|off`で切り替える独立のトグルであり、どのeffortレベルとも組み合わせて有効にできる"
       ],
       "correctIndex": 3,
-      "explanation": "`/effort [level|auto|status|ultracode [on|off]]`の形で、`level`には`low`・`medium`・`high`・`xhigh`・`max`などを指定でき、利用可能なレベルはモデルによって異なります。`ultracode`はeffortレベルではなく独立したトグルで（`/effort ultracode [on|off]`またはTabで切り替え、`on|off`引数はv2.1.284以降）、どのeffortレベルでも有効にできます。`effortLevel`設定や`CLAUDE_CODE_EFFORT_LEVEL`には指定できず、永続化されるのは`ultracode`キーです。`auto`はそのモデルの保存済みレベルをクリアします。`max`は`CLAUDE_CODE_EFFORT_LEVEL`を設定していない限りセッション限定です。`/effort status`で現在の状態を確認でき、作業中に実行した場合の変更は次のメッセージから適用されます。"
+      "explanation": "`/effort [level|auto|status|ultracode [on|off]]`の形で、`level`には`low`・`medium`・`high`・`xhigh`・`max`などを指定でき、利用可能なレベルはモデルによって異なります。`ultracode`はeffortレベルではなく独立したトグルで（`/effort ultracode [on|off]`またはTabで切り替え、`on|off`引数はv2.1.284以降）、どのeffortレベルでも有効にできます。`effortLevel`設定や`CLAUDE_CODE_EFFORT_LEVEL`には指定できず、`ultracode`を永続化したい場合は設定の`ultracode`キーを自分で書きます（Claude Codeはこのキーを読むだけで書き込まず、`/effort ultracode`で入れた状態は現在のセッションだけに有効です）。`auto`はそのモデルの保存済みレベルをクリアします。`max`は`CLAUDE_CODE_EFFORT_LEVEL`を設定していない限りセッション限定です。`/effort status`で現在の状態を確認でき、作業中に実行した場合の変更は次のメッセージから適用されます。"
     },
     {
       "id": "slash-042",
@@ -670,13 +670,13 @@
       "level": "expert",
       "question": "非対話モード（`-p`）で`/effort high`のようにレベルを引数として渡した場合の挙動について正しい説明はどれですか？",
       "choices": [
-        "モデルのデフォルトeffortを固定するホールドが効いている間は`Not applied`と報告され、代わりに起動時に`--effort`を渡す必要がある",
+        "渡したレベルはその`-p`セッションのみに適用され、設定には保存されない（v2.1.205以降）",
         "レベル引数を渡しても常に対話モードと同じインタラクティブなスライダーが開かれてしまう",
         "レベル引数を渡した場合、変更内容はデフォルトとして今後の全セッションに保存される",
         "`-p`モードでは`/effort`はレベルを渡しても常に拒否され、起動フラグでのみ指定できる"
       ],
       "correctIndex": 0,
-      "explanation": "`/effort`はレベル引数（`low`・`medium`・`high`・`xhigh`・`max`・`auto`等）を渡せば非対話モード（`-p`）でも利用でき、現在のセッションのみに適用されます（v2.1.205以降）。ただしモデルのデフォルトeffortを固定するホールドが効いている間は、非対話の`/effort`は`Not applied`と報告されるため、その場合は起動時に`--effort`フラグを渡す必要があります。"
+      "explanation": "`/effort`はレベル引数（`low`・`medium`・`high`・`xhigh`・`max`・`auto`等）を渡せば非対話モード（`-p`）でも利用でき（v2.1.205以降）、そのレベルは現在のセッションのみに適用されます。対話セッションで選んだレベルがモデルごとに保存されるのとは異なり、`-p`で渡したレベルは以後のセッションの既定にはなりません。選択肢のうちインタラクティブなスライダーが開くわけでも、`/effort`が常に拒否されるわけでもありません。起動時に指定するなら`--effort`フラグも使えます。"
     },
     {
       "id": "slash-053",
@@ -853,12 +853,12 @@
       "question": "設定で `\"disableSkillShellExecution\": true` を指定した場合の挙動として正しいものはどれですか？",
       "choices": [
         "すべてのスキルでBashツールの呼び出しが拒否され、`allowed-tools` の Bash ルールも無効になる",
-        "ユーザー・プロジェクト・プラグイン由来のスキルのみ影響を受け、各コマンドが `[shell command execution disabled by policy]` に置き換わる",
+        "ユーザー・プロジェクト・プラグインなどの由来のスキルとカスタムコマンドが影響を受け（bundledとmanagedは対象外）、各コマンドが `[shell command execution disabled by policy]` に置き換わる",
         "bundled skillsを含む全スキルで、シェルコマンド実行の placeholder が空文字列に置き換わる",
         "シェルコマンドは実行されるが、その出力がClaudeに渡らずログにのみ記録される"
       ],
       "correctIndex": 1,
-      "explanation": "`disableSkillShellExecution` は、user・project・plugin・additional-directory由来のスキルとカスタムコマンドにおける動的シェル実行構文を無効化します。各コマンドは実行される代わりに `[shell command execution disabled by policy]` という文字列に置き換わります。bundled skills と managed skills は影響を受けません。またこれは前処理のみを止める設定で、Bashツール自体の権限制御（allow/denyルール）とは別の仕組みです。ユーザーが上書きできない managed settings で使うのが最も有効とされています。"
+      "explanation": "`disableSkillShellExecution` は、user・project・plugin・synced（claude.ai同期）・additional-directory由来のスキルとカスタムコマンドにおける動的シェル実行構文を無効化します。各コマンドは実行される代わりに `[shell command execution disabled by policy]` という文字列に置き換わります。bundled skills と managed skills は影響を受けません。またこれは前処理のみを止める設定で、Bashツール自体の権限制御（allow/denyルール）とは別の仕組みです。ユーザーが上書きできない managed settings で使うのが最も有効とされています。"
     },
     {
       "id": "slash-067",
