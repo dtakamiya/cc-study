@@ -707,15 +707,15 @@
     {
       "id": "token-055",
       "level": "intermediate",
-      "question": "Pro/Maxプランで、1時間以上操作しておらず10万トークンを超える大きなセッションをresumeしようとした場合の挙動として正しいものはどれですか？",
+      "question": "Pro/Max/Ultraプランで、長い休憩のあとに長い会話をresumeしたときに表示されることがある「Resume this conversation?」ダイアログについて、公式ドキュメントの説明として正しいものはどれですか？",
       "choices": [
-        "「Resume most recent turns」「Resume from checkpoint」「Delete this session」の3択ダイアログが表示される",
-        "「Resume from summary」「Resume full session as-is」「Don't ask me again」の3択ダイアログが表示される",
-        "「Switch to Haiku」「Stay on the current model」「Don't ask me again」の3択ダイアログが表示される",
-        "「Compact and resume」「Clear and start over」「Export the transcript」の3択ダイアログが表示される"
+        "見積もりは5時間の利用上限のうち、すでに使った分と保存された会話の分を合算した割合を示し、選べるのは「Resume」だけである",
+        "見積もりは、保存された会話だけが5時間の利用上限のどれだけを使うかの割合で、すでに使った分は含まない。選択肢は「Resume」と「Start a new conversation」である",
+        "「Resume」を選んだ時点で見積もり分の使用量がただちに差し引かれ、あとから取り消すことはできない",
+        "「Start a new conversation」を選ぶと元の会話は削除され、`/resume`でも開き直せなくなる"
       ],
       "correctIndex": 1,
-      "explanation": "「Resume from summary」は/compact相当の即時要約でコスト抑制、「Resume full session as-is」は全履歴再読込。いずれも最初の1リクエストはキャッシュ失効済みのため全履歴再処理が発生する。"
+      "explanation": "公式のSessionsページによると、このダイアログの見積もりは「保存された会話だけ」が5時間の利用上限のうちどれだけを使うかの割合で、すでに使った分は含みません。見積もり分の使用が発生するのは「Resume」を選んだ時ではなく、その後に最初のメッセージを送った時です。「Start a new conversation」は保存された会話を必要としない作業に切り替える選択肢で、元の会話はあとから`/resume`で開き直せ、新しい会話の最初のメッセージには見積もりは適用されません。なお「Resume from summary」という選択肢を持つ別のダイアログもあり、保存済みのバックグラウンド要約から続けて利用上限の消費を抑えます。"
     },
     {
       "id": "token-056",
